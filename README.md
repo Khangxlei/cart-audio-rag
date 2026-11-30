@@ -316,35 +316,6 @@ docs/             project page (GitHub Pages), run log, design decisions
 results/          committed findings: REPORT.md, *.json, figures
 ```
 
-## Limitations
-
-- **Latency.** 81.9 ms/query against 0.06 ms for BM25, essentially all of it the
-  phonetic channel, which buys only 0.0198 MRR at 37% WER.
-- **Confidence targeting does not improve accuracy** (above). τ is justified as a
-  latency control only.
-- **The QA evaluation is underpowered** at 400 questions per condition.
-- **The dense baseline is untuned** off-the-shelf `all-MiniLM-L6-v2`, and is the
-  weakest system everywhere — that reflects on this configuration, not on
-  learned retrieval generally.
-- **SpeechRAG is substituted, not reproduced.** Its speech encoder was never
-  publicly released; a dense retriever over the 1-best stands in, keeping a
-  learned retriever in the comparison. Reported as a substitution.
-- **One recognizer, one language, one noise type** — `small.en` with additive
-  babble on read English. Larger recognizers have better-calibrated confidence
-  and fewer entity errors, which would shrink the headroom CART exploits.
-
-## Citation
-
-```bibtex
-@misc{le2026cart,
-  title  = {CART: Confidence-Aware ReTrieval for Audio RAG},
-  author = {Le, Khang},
-  year   = {2026},
-  note   = {DS547 Information Retrieval, Worcester Polytechnic Institute},
-  url    = {https://khangxlei.github.io/cart-audio-rag/}
-}
-```
-
 ## License
 
 MIT for the code in this repository. Spoken-SQuAD and SQuAD v1.1 carry their own
