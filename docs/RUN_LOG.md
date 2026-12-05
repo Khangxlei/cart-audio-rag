@@ -58,6 +58,12 @@ are content-addressed, so the corpus can grow without invalidating cached ASR.
 | eval | 2591868 | **TIMEOUT** at 3 h — ran part of the ablations, checkpointing each condition |
 | eval | 2592136 | **COMPLETED** (01:13) — finished the ablations, ran QA, wrote `REPORT.md` |
 | eval | 2592137-9 | **COMPLETED** (~15 s each) — chain tail; every stage skipped as already complete |
+| sense smoke | 2683916 | **COMPLETED** — SENSE loads under transformers 4.44.2; 60-passage check |
+| sense embed | 2683922_[0-3] | **OUT_OF_MEMORY** (~47 min each) — a 305 s passage; see failure 12 |
+| sense eval | 2683923 | cancelled — its dependency failed |
+| sense check | 2684688 | **COMPLETED** — chunked attention equals stock; longest passages fit |
+| sense embed | 2684691_[0-3] | **COMPLETED** (57–60 min each) — resumed from the 600-passage checkpoint |
+| sense eval | 2684692 | **COMPLETED** (29:11) — pooling selection, retrieval, QA rows, `REPORT.md` |
 
 Both prep jobs completed; the corpus is deterministic (content-addressed
 document ids), so the second run reproduced the first exactly. 2591149 is cited
@@ -111,6 +117,28 @@ Headline numbers (full tables in `results/REPORT.md`):
   of that size: underpowered, not negative. The one significant QA result is
   that Alternative-Context Generation *hurts* the reader (-0.050 F1 on clean,
   p = 0.003; -0.033 at 37% WER, p = 0.043).
+
+### SENSE baseline (added 2026-12-05)
+
+SENSE (Mdhaffar et al., ASRU 2025), a transcription-free speech-to-text
+retriever, was added as a state-of-the-art baseline, together with its text
+teacher BGE-M3 run on the 1-best transcript as a control. Every earlier number
+was reproduced exactly by the re-run of `04_eval_retrieval.py`; the results
+before the addition are kept on the cluster in `~/cart/results_pre_sense`.
+
+- Pooling was chosen on dev (pooled MRR 0.7668): 20 s windows, 10 s hop,
+  max-pooled, mean-centered.
+- Test MRR, SENSE vs CART: 0.8364 / 0.7960 clean, 0.8279 / 0.7883 at 5 dB,
+  0.8058 / 0.7694 at 0 dB, 0.5639 / 0.6046 at −5 dB. Every difference is
+  significant at p < 2e-4. SENSE leads up to 10.9% WER; CART leads at 37.2%.
+- BGE-M3 on the 1-best is level with CART (0.7988 clean, 0.6107 at −5 dB), so
+  SENSE's lead comes from encoding the audio in short windows, not from the
+  stronger text model alone.
+- QA: SENSE is nominally ahead of BM25 / 1-best at 4.2% and 10.9% WER and behind
+  at 37.2%; none of it is significant (p = 0.26, 0.11, 0.42). The BM25 / 1-best
+  reader was re-run beside it and reproduced the stored F1 to within 0.002.
+- Cost: 36 GPU-seconds per audio hour for the 20 s windows (about 100x real
+  time), 10,730 vectors of 1,024 dimensions.
 
 ## Failures and fixes
 
@@ -255,6 +283,17 @@ exists: it exercises every import and code path offline in ~30 s.
     no longer a full narrative of the run.
     -> Put `%j` in the log path for any future chain.
 
+12. **SENSE ran out of memory on long passages** (2683922, all four tasks,
+    between passages 600 and 800). w2v-BERT's `relative_key` attention builds a
+    (T, T, 64) position tensor; for the 305 s passage that is about 60 GB. A GPU
+    OOM fell back to CPU, which then exhausted the 96 GB host allocation.
+    -> `cart/sense.py` patches the self-attention to compute the identical
+    result one block of 1,024 query rows at a time, for inputs over 4,000
+    frames only (all window embeddings use the stock code). Checked in
+    2684688: cosine 1.0000000 against the stock output on a 90 s passage, and
+    the 305 s passage now peaks at 6.5 GB of GPU memory. The resubmitted array
+    resumed from its 600-passage checkpoint, with `--mem` cut to 48 GB.
+
 ## Scheduling notes
 
 - `academic` rejects this account (`Invalid account or account/partition
@@ -274,3 +313,7 @@ encoder was never publicly released and cannot be reproduced. A neural dense
 retriever over the 1-best transcript stands in, preserving the property that
 made it informative: a *learned* retriever in the comparison. Reported as a
 substitution, not a reproduction of SpeechRAG.
+
+SENSE, added later, fills the role SpeechRAG was meant to play: a speech encoder
+aligned with a text retriever, with a public checkpoint. It is run as released,
+without fine-tuning on Spoken-SQuAD.

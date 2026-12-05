@@ -53,8 +53,12 @@ def per_query_hit(ranked_lists, queries, k=1):
 
 
 def build_systems(corpus, asr, cfg: CARTConfig, g2p: G2P, cfgx=None,
-                  include_dense=True, dense_model=None):
-    """The baseline suite plus CART, as named (system -> retriever) pairs."""
+                  include_dense=True, dense_model=None, sense=None):
+    """The baseline suite plus CART, as named (system -> retriever) pairs.
+
+    `sense` (optional) is a dict from build_sense(): it adds the SENSE
+    speech-to-text retriever and BGE-M3 on the 1-best transcript.
+    """
     systems = {
         "oracle_bm25": make_retriever("oracle_bm25", corpus, asr, "oracle", cfg, g2p),
         "bm25_1best": make_retriever("bm25_1best", corpus, asr, "1best", cfg, g2p),
@@ -64,7 +68,36 @@ def build_systems(corpus, asr, cfg: CARTConfig, g2p: G2P, cfgx=None,
     if include_dense and dense_model:
         systems["dense_1best"] = DenseRetriever(
             "dense_1best", corpus, asr, "1best", dense_model)
+    if sense:
+        systems.update(sense)
     return systems
+
+
+def sense_config(path=None):
+    """SENSE pooling setting chosen on the dev split by 09_tune_sense.py."""
+    from .config import RESULTS
+    p = path or (RESULTS / "sense_tuning.json")
+    if p.exists():
+        return json.loads(p.read_text())["best"]
+    return {"window": "w20", "pooling": "max", "center": True}
+
+
+def build_sense(corpus, asr, condition, text_enc, q_mean, sense_cfg, include_bgem3=True):
+    """SENSE on the (degraded) audio, plus BGE-M3 on the 1-best transcript.
+
+    bgem3_1best is the cascade with the *same* text encoder SENSE is distilled
+    from, so the SENSE vs bgem3_1best gap isolates what skipping ASR buys.
+    """
+    from .sense import SenseRetriever, load_sense_index
+
+    out = {}
+    idx = load_sense_index(RUNS / "sense" / f"{condition}.npz", sense_cfg["window"],
+                           sense_cfg["pooling"], sense_cfg["center"], q_mean)
+    out["sense"] = SenseRetriever("sense", idx, text_enc, [c["doc_id"] for c in corpus])
+    if include_bgem3:
+        out["bgem3_1best"] = DenseRetriever("bgem3_1best", corpus, asr, "1best",
+                                            text_enc.m)
+    return out
 
 
 def evaluate_systems(systems, queries, topk=10, ref="bm25_1best"):

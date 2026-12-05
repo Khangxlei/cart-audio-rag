@@ -108,7 +108,10 @@ class DenseRetriever:
             texts = [c["gold_text"] for c in corpus]
         else:
             texts = [asr_by_doc[c["doc_id"]].text for c in corpus]
-        self.m = SentenceTransformer(model_name, device=device)
+        # accept an already-loaded model so a large encoder (BGE-M3) shared with
+        # the SENSE retriever is not loaded twice
+        self.m = (SentenceTransformer(model_name, device=device)
+                  if isinstance(model_name, str) else model_name)
         self.emb = self.m.encode(texts, batch_size=32, convert_to_numpy=True,
                                  normalize_embeddings=True, show_progress_bar=False)
 

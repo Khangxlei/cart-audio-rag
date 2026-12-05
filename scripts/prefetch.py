@@ -22,4 +22,11 @@ for repo in [f"Systran/faster-whisper-{m}" for m in ("small.en", "large-v3")] + 
     print("model", repo, "...", flush=True)
     snapshot_download(repo)
 
+# SENSE baseline: speech encoder (custom code, loaded with trust_remote_code)
+# and its BGE-M3 teacher; BGE-M3's ONNX export and README images are skipped
+print("model LIA-AvignonUniversity/SENSE ...", flush=True)
+snapshot_download("LIA-AvignonUniversity/SENSE")
+print("model BAAI/bge-m3 ...", flush=True)
+snapshot_download("BAAI/bge-m3", ignore_patterns=["onnx/*", "imgs/*", "*.jpg", "*.DS_Store"])
+
 print("PREFETCH COMPLETE", flush=True)

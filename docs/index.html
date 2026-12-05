@@ -17,6 +17,7 @@
       <div class="nav-links">
         <a href="#method">Method</a>
         <a href="#results">Results</a>
+        <a href="#sense">vs. SENSE</a>
         <a class="nav-demo" href="demo.html">Demo <span aria-hidden="true">↗</span></a>
       </div>
     </nav>
@@ -73,6 +74,29 @@
           </tbody>
         </table>
         <p class="source-link"><a href="https://github.com/Khangxlei/cart-audio-rag/blob/main/results/REPORT.md">Full experimental results <span aria-hidden="true">↗</span></a></p>
+      </div>
+    </section>
+
+    <section class="project-section" id="sense" aria-labelledby="sense-title">
+      <div>
+        <p class="eyebrow">Comparison</p>
+        <h2 id="sense-title">Against SENSE, a retriever that skips the transcript</h2>
+        <p class="section-copy"><a href="https://arxiv.org/abs/2509.12093">SENSE</a> (ASRU 2025) embeds the audio itself in the same space as text, so a question is matched to speech with no recognizer at all. It is the stronger system up to 10.9% WER. Under the heaviest noise it falls back to the level of plain transcript search, and CART leads.</p>
+      </div>
+      <div>
+        <table class="results">
+          <caption>MRR on the same 4,021 questions and the same noisy audio. All CART–SENSE differences are significant (paired bootstrap, p &lt; 0.001).</caption>
+          <thead>
+            <tr><th scope="col">Word error rate</th><th scope="col">SENSE</th><th scope="col">CART</th><th scope="col">CART − SENSE</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">4.2%</th><td>0.8364</td><td>0.7960</td><td>−0.0404</td></tr>
+            <tr><th scope="row">5.7%</th><td>0.8279</td><td>0.7883</td><td>−0.0396</td></tr>
+            <tr><th scope="row">10.9%</th><td>0.8058</td><td>0.7694</td><td>−0.0364</td></tr>
+            <tr><th scope="row">37.2%</th><td>0.5639</td><td>0.6046</td><td>+0.0407</td></tr>
+          </tbody>
+        </table>
+        <p class="source-link"><a href="https://github.com/Khangxlei/cart-audio-rag#cart-vs-sense">How SENSE was run and what the gap means <span aria-hidden="true">↗</span></a></p>
       </div>
     </section>
   </main>

@@ -97,7 +97,7 @@ spellings.
 
 MRR on 4,021 held-out test queries over 1,896 spoken passages. `*` = significantly
 better than BM25 / 1-best (two-sided paired bootstrap, 5,000 resamples; every
-starred result reaches *p* < 2×10⁻⁴).
+starred result reaches *p* < 2×10⁻⁴ except BGE-M3 at 5.7% WER, *p* = 0.003).
 
 | System | 4.2% WER | 5.7% WER | 10.9% WER | 37.2% WER | ms/query |
 |---|---|---|---|---|---|
@@ -105,7 +105,9 @@ starred result reaches *p* < 2×10⁻⁴).
 | BM25 / Whisper 1-best *(baseline)* | 0.7892 | 0.7760 | 0.7521 | 0.5736 | 0.06 |
 | Uniform N-best fusion | 0.7961* | 0.7891* | 0.7646* | 0.5879* | 0.07 |
 | Dense retrieval / 1-best | 0.6984 | 0.6955 | 0.6712 | 0.5121 | 3.96 |
-| **CART** | **0.7960*** | **0.7883*** | **0.7694*** | **0.6046*** | 81.90 |
+| BGE-M3 / 1-best *(SENSE's text teacher)* | 0.7988 | 0.7953* | 0.7774* | 0.6107* | 11.79 |
+| SENSE, speech-to-text with no ASR *(SOTA baseline)* | **0.8364*** | **0.8279*** | **0.8058*** | 0.5639 | 12.29 |
+| **CART** | 0.7960* | 0.7883* | 0.7694* | **0.6046*** | 81.90 |
 
 - CART beats the standard cascade at every noise level, and **the margin grows
   with error rate**: +0.007 → +0.012 → +0.017 → **+0.031** MRR.
@@ -113,6 +115,57 @@ starred result reaches *p* < 2×10⁻⁴).
   **smaller index** (+11.6% postings vs +15.7% at the hardest condition).
 - The gain is ~1.6× larger on queries mentioning a named entity, which is the
   mechanism the method claims.
+- **SENSE, the state-of-the-art transcription-free baseline, is better than CART
+  up to 10.9% WER** (by 0.036–0.040 MRR, *p* < 2×10⁻⁴ in each condition), and
+  **worse at 37.2% WER** (by 0.041 MRR, *p* < 2×10⁻⁴), where it also falls
+  below plain BM25 on the 1-best. See [CART vs. SENSE](#cart-vs-sense) below.
+
+### CART vs. SENSE
+
+[SENSE](https://arxiv.org/abs/2509.12093) (Mdhaffar et al., ASRU 2025) skips
+recognition entirely. A w2v-BERT 2.0 speech encoder is distilled so that the
+embedding of an utterance matches the BGE-M3 embedding of its transcript; text
+questions, embedded with BGE-M3, are then matched against the audio directly.
+We use the released checkpoint
+([`LIA-AvignonUniversity/SENSE`](https://huggingface.co/LIA-AvignonUniversity/SENSE))
+unchanged ([`cart/sense.py`](cart/sense.py)):
+
+- Spoken-SQuAD passages average 61 s (up to 305 s), while SENSE was trained on
+  clips a few seconds long. Each passage is embedded whole and as overlapping
+  10/20/30 s windows, and the pooling variant (14 of them) is **chosen on the
+  dev split**, the same budget CART's hyperparameters got. The winner is 20 s
+  windows with a 10 s hop, max-pooled, with mean-centering; whole-passage
+  embeddings are 0.08–0.11 MRR worse.
+- The noisy conditions use exactly the degraded audio the recognizer saw.
+- The stock w2v-BERT attention materialises a T×T×64 position tensor, about
+  60 GB for a 5-minute passage. `cart/sense.py` computes the same attention in
+  blocks of query rows (cosine 1.0000000 with the stock output on a 90 s
+  passage), so every passage can be embedded whole.
+
+| | 4.2% WER | 5.7% WER | 10.9% WER | 37.2% WER |
+|---|---|---|---|---|
+| CART − SENSE (MRR) | −0.040 | −0.040 | −0.036 | **+0.041** |
+| SENSE MRR, named-entity queries | 0.860 | 0.848 | 0.825 | 0.579 |
+| CART MRR, named-entity queries | 0.838 | 0.828 | 0.805 | 0.631 |
+
+What this says:
+
+1. **At low and moderate WER a speech-native dense retriever is the stronger
+   system.** Its lead does not come from its text teacher alone: BGE-M3 run on
+   the 1-best transcript is level with CART, so the extra 0.03–0.04 MRR comes
+   from encoding the audio directly in short windows.
+2. **SENSE degrades faster under noise.** From clean to −5 dB babble it loses
+   0.273 MRR against CART's 0.191, and at 37.2% WER it drops to the level of
+   plain BM25 on the 1-best (0.564 vs 0.574, not significant). The released
+   model was distilled on Common Voice and never saw babble noise.
+3. CART's gap to SENSE is **smaller on named-entity queries** (−0.022 clean)
+   than on the rest (−0.067 clean), which is the error class CART targets.
+
+SENSE costs a GPU pass over the audio (36 GPU-seconds per audio hour, about
+100× real time, for the 20 s windows) and a 10,730-vector dense index, against
+CART's sparse index on top of an ASR pass the cascade already runs. The two are
+complementary rather than exclusive; fusing them is the obvious next
+experiment, and is not done here.
 
 ### What the ablations say
 
@@ -151,6 +204,10 @@ The informative number is the oracle gap: at 37.2% WER a perfect transcript
 doubles token-F1 (0.3311 → 0.6632). Below ~10% WER retrieval is the bottleneck
 and a retrieval fix helps; at 37% WER the bottleneck has moved into the
 transcript itself, which no retrieval layer can recover.
+
+SENSE's retrieval lead carries over in direction but not significance: token-F1
+0.651 vs 0.630 for BM25 / 1-best on clean audio (*p* = 0.26) and 0.601 vs
+0.573 at 10.9% WER (*p* = 0.11); at 37.2% WER it is 0.317 vs 0.332 (*p* = 0.42).
 
 One downstream result *is* adequately powered and negative: **Alternative-Context
 Generation hurts.** Handing the reader `{cell|sail} membrane` costs −0.050
@@ -238,8 +295,17 @@ python scripts/03_tune_cart.py                         # tune τ, λ, α, θ on 
 python scripts/04_eval_retrieval.py                    # the main experiment
 python scripts/06_ablations.py --conditions clean snr5 snr0 snr-5
 python scripts/05_eval_qa.py --conditions clean snr0 snr-5 --max-queries 400 --judge
+python scripts/08_sense_embed.py                       # GPU; SENSE passage embeddings
+python scripts/09_tune_sense.py                        # pick SENSE pooling on dev
+python scripts/04_eval_retrieval.py                    # re-run to include SENSE
+python scripts/05_eval_qa.py --sense --conditions clean snr0 snr-5 --max-queries 400 --judge
 python scripts/07_report.py                            # REPORT.md + figures
 ```
+
+`04_eval_retrieval.py` includes SENSE whenever `runs/sense/<condition>.npz`
+exists (`--no-sense` to skip it); `05_eval_qa.py --sense` adds only the SENSE
+rows to an existing `qa.json` and re-runs BM25 / 1-best alongside as a check
+that the reader reproduces the stored numbers.
 
 Every stage writes exactly one artifact and **skips work already done**:
 
@@ -251,6 +317,8 @@ Every stage writes exactly one artifact and **skips work already done**:
 | `04_eval_retrieval.py` | `results/retrieval.json`, `results/rr_*.npy` | — |
 | `06_ablations.py` | `results/ablations.json` | **checkpoints per condition** |
 | `05_eval_qa.py` | `results/qa.json` | **checkpoints per condition** |
+| `08_sense_embed.py` | `runs/sense/<condition>.npz` | **checkpoints every 200 passages** |
+| `09_tune_sense.py` | `results/sense_tuning.json` | — |
 | `07_report.py` | `results/REPORT.md`, `results/fig_*.png` | `exists()`-guards optional stages |
 
 `07_report.py` tolerates missing ablations or QA, so a partial run still yields a
@@ -266,6 +334,8 @@ bash scripts/cluster_setup.sh                 # env + prefetch assets on the log
 sbatch scripts/slurm/01_prep.sbatch
 sbatch --dependency=afterok:<prep> scripts/slurm/02_asr.sbatch    # job array, 4 conditions
 sbatch scripts/slurm/03_eval.sbatch
+sbatch scripts/slurm/04_sense_embed.sbatch    # job array, 4 conditions, ~1 h each
+sbatch --dependency=afterok:<embed> scripts/slurm/05_sense_eval.sbatch
 ```
 
 `scripts/slurm/03b_eval_resume.sbatch` re-runs only the stages whose artifact is
@@ -304,6 +374,7 @@ cart/
   phonetics.py    g2p + articulatory-feature phonetic distance
   index.py        BM25 with weighted expansion postings; phonetic index
   retrieval.py    the CART scorer and all baselines
+  sense.py        SENSE speech encoder, BGE-M3 query side, windowed passage index
   audio.py        babble-noise degradation at a target SNR
   data.py         Spoken-SQuAD collection reconstruction
   diagnostics.py  WER by token class, confidence AUC, index cost
@@ -311,7 +382,7 @@ cart/
   qa.py           reader LLM, prompt construction, LLM judge
   evaluate.py     system construction and evaluation loops
   config.py       all hyperparameters in one place
-scripts/          01→07 pipeline stages, env validation, Slurm jobs
+scripts/          01→09 pipeline stages, env validation, Slurm jobs
 docs/             project page (GitHub Pages), run log, design decisions
 results/          committed findings: REPORT.md, *.json, figures
 ```

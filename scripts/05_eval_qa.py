@@ -28,6 +28,9 @@ if __name__ == "__main__":
     ap.add_argument("--top-k", type=int, default=3)
     ap.add_argument("--judge", action="store_true")
     ap.add_argument("--config", default=str(RESULTS / "tuning.json"))
+    ap.add_argument("--sense", action="store_true",
+                    help="also evaluate the SENSE retriever; for conditions already in "
+                         "qa.json only SENSE (and BM25, for the paired test) are run")
     a = ap.parse_args()
 
     cfg = CARTConfig()
@@ -56,10 +59,23 @@ if __name__ == "__main__":
         except Exception as e:
             print("could not read existing qa.json, starting over:", e, flush=True)
 
+    text_enc = q_mean = None
+    if a.sense:
+        from cart.evaluate import build_sense, sense_config
+        from cart.sense import TextEncoder, sense_query_mean
+        scfg = sense_config()
+        text_enc = TextEncoder()
+        q_mean = sense_query_mean(text_enc, all_q)
+
     for cond in a.conditions:
-        if cond in out["conditions"]:
+        have = out["conditions"].get(cond)
+        if have and (not a.sense or "sense" in have["systems"]):
             print(f"[{cond}] already complete, skipping", flush=True)
             continue
+        # adding SENSE to a finished condition: run only SENSE, plus BM25 again
+        # so the paired test has per-question F1 to pair against (qa.json keeps
+        # only aggregates); the other systems' numbers are left untouched
+        add_only = bool(have)
         corpus, asr = load_condition(a.model, cond)
         qs = filter_queries(all_q, corpus, split=a.split)
         if not qs:
@@ -67,8 +83,16 @@ if __name__ == "__main__":
         rng = np.random.default_rng(7)
         if a.max_queries and len(qs) > a.max_queries:
             qs = [qs[i] for i in sorted(rng.choice(len(qs), a.max_queries, replace=False))]
+        if add_only and len(qs) != have["n_queries"]:
+            raise SystemExit(f"[{cond}] question sample differs from qa.json "
+                             f"({len(qs)} vs {have['n_queries']}); rerun without the existing file")
         golds = [q["answers"] for q in qs]
         systems = build_systems(corpus, asr, cfg, g2p, include_dense=False)
+        if a.sense:
+            systems.update(build_sense(corpus, asr, cond, text_enc, q_mean, scfg,
+                                       include_bgem3=False))
+        if add_only:
+            systems = {k: v for k, v in systems.items() if k in ("bm25_1best", "sense")}
 
         runs = {}
         for name, ret in systems.items():
@@ -84,10 +108,11 @@ if __name__ == "__main__":
                                  for d in top])
             runs[name] = ctxs
         # Alternative-Context Generation on top of CART's own ranking
-        ret = systems["cart"]
-        runs["cart+altctx"] = [
-            [render_context(asr[d], "alt", cfg.tau, cfg.max_alts)
-             for d, _ in ret.search(q["question"], a.top_k)] for q in qs]
+        if "cart" in systems:
+            ret = systems["cart"]
+            runs["cart+altctx"] = [
+                [render_context(asr[d], "alt", cfg.tau, cfg.max_alts)
+                 for d, _ in ret.search(q["question"], a.top_k)] for q in qs]
 
         res, per_q = {}, {}
         for name, ctxs in runs.items():
@@ -108,7 +133,14 @@ if __name__ == "__main__":
             if name != "bm25_1best":
                 res[name]["p_f1_vs_bm25_1best"] = paired_bootstrap_p(
                     per_q[name][1], per_q["bm25_1best"][1])
-        out["conditions"][cond] = {"n_queries": len(qs), "systems": res}
+        if add_only:
+            # keep the stored BM25 row; record the rerun so drift is visible
+            have["systems"]["sense"] = res["sense"]
+            have["bm25_1best_rerun_f1"] = res["bm25_1best"]["f1"]
+            print(f"[{cond}] BM25 F1 stored {have['systems']['bm25_1best']['f1']} "
+                  f"rerun {res['bm25_1best']['f1']}", flush=True)
+        else:
+            out["conditions"][cond] = {"n_queries": len(qs), "systems": res}
         # checkpoint after every condition, not once at the very end
         qa_path.write_text(json.dumps(out, indent=2))
         g2p.save()

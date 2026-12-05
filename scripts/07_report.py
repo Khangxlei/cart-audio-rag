@@ -15,9 +15,12 @@ SYS_LABEL = {
     "bm25_1best": "BM25 / Whisper 1-best (baseline 1)",
     "nbest_uniform": "Uniform N-best fusion (baseline 2)",
     "dense_1best": "Dense retrieval / 1-best (baseline 3)",
+    "bgem3_1best": "BGE-M3 / 1-best (SENSE's text teacher)",
+    "sense": "SENSE speech-to-text, no ASR (baseline 4, SOTA)",
     "cart": "CART (ours)",
 }
-ORDER = ["oracle_bm25", "bm25_1best", "nbest_uniform", "dense_1best", "cart"]
+ORDER = ["oracle_bm25", "bm25_1best", "nbest_uniform", "dense_1best", "bgem3_1best",
+         "sense", "cart"]
 COND_LABEL = {"clean": "clean", "snr5": "babble 5 dB", "snr0": "babble 0 dB", "snr-5": "babble -5 dB"}
 
 
@@ -59,6 +62,12 @@ def main():
          f"tau={R['config']['tau']}, lambda={R['config']['lam']}, "
          f"alpha={R['config']['alpha']}, theta={R['config']['theta']}.",
          ""]
+    S = R.get("sense")
+    if S:
+        L += [f"SENSE baseline: `{S['model']}` speech encoder on the passage audio, questions "
+              f"embedded with its teacher `{S['text_model']}`; no recognizer in the loop. "
+              f"Passage pooling chosen on the dev split: window={S['window']}, "
+              f"pooling={S['pooling']}, mean-centering={S['center']}.", ""]
 
     # ---- transcription quality ------------------------------------------
     L += ["## 1. Transcription quality per condition", ""]
@@ -97,16 +106,50 @@ def main():
     # ---- named-entity queries -------------------------------------------
     L += ["## 3. Queries that mention a named entity", "",
           "ASR errors concentrate on names, so this is where CART is supposed to pay off.", ""]
+    has_sense = "sense" in R["conditions"][conds[0]]["ne_queries"]["mrr"]
+    ne_sys = ["bm25_1best", "cart"] + (["sense"] if has_sense else [])
+    ne_lab = {"bm25_1best": "BM25", "cart": "CART", "sense": "SENSE"}
     rows = []
     for c in conds:
         d = R["conditions"][c]
         ne, non = d["ne_queries"], d["non_ne_queries"]
-        rows.append([COND_LABEL.get(c, c), ne["n"],
-                     fmt(ne["mrr"]["bm25_1best"]["mrr"]), fmt(ne["mrr"]["cart"]["mrr"]),
-                     non["n"], fmt(non["mrr"]["bm25_1best"]["mrr"]),
-                     fmt(non["mrr"]["cart"]["mrr"])])
-    L += [md_table(["condition", "n (NE queries)", "BM25 MRR", "CART MRR",
-                    "n (other)", "BM25 MRR", "CART MRR"], rows), ""]
+        rows.append([COND_LABEL.get(c, c), ne["n"]]
+                    + [fmt(ne["mrr"][s]["mrr"]) for s in ne_sys]
+                    + [non["n"]] + [fmt(non["mrr"][s]["mrr"]) for s in ne_sys])
+    L += [md_table(["condition", "n (NE queries)"] + [f"{ne_lab[s]} MRR" for s in ne_sys]
+                   + ["n (other)"] + [f"{ne_lab[s]} MRR" for s in ne_sys], rows), ""]
+
+    # ---- CART vs the SOTA baseline -------------------------------------
+    if has_sense:
+        L += ["## 3b. CART vs. SENSE", "",
+              "Head-to-head paired bootstrap on reciprocal rank (two-sided, 5000 "
+              "resamples). SENSE never sees a transcript, so the comparison asks "
+              "whether fixing retrieval *on top of* ASR beats skipping ASR altogether.", ""]
+        rows = []
+        for c in conds:
+            sy = R["conditions"][c]["systems"]
+            dm = sy["cart"]["mrr"] - sy["sense"]["mrr"]
+            p = sy["cart"].get("p_vs_sense")
+            rows.append([COND_LABEL.get(c, c), f"{R['conditions'][c]['asr']['wer']*100:.1f}",
+                         fmt(sy["cart"]["mrr"]), fmt(sy["sense"]["mrr"]),
+                         f"{dm:+.4f}", "-" if p is None else (f"{p:.4f}" if p >= 2e-4 else "< 2e-4"),
+                         fmt(sy["bgem3_1best"]["mrr"]) if "bgem3_1best" in sy else "-"])
+        L += [md_table(["condition", "WER %", "CART MRR", "SENSE MRR", "CART - SENSE", "p",
+                        "BGE-M3 / 1-best MRR"], rows), ""]
+
+    tun_path = RESULTS / "sense_tuning.json"
+    if tun_path.exists():
+        T = json.loads(tun_path.read_text())
+        vnames = list(T["pooled_dev_mrr"])
+        L += ["### SENSE passage-pooling sensitivity (test MRR)", "",
+              f"Selected on dev (pooled over conditions): **{T['best_name']}**. "
+              "Shown for transparency; selection never used test queries.", ""]
+        rows = [[v + (" (selected)" if v == T["best_name"] else ""),
+                 fmt(T["pooled_dev_mrr"][v])]
+                + [fmt(T["test"][c][v]["mrr"]) for c in conds if c in T["test"]]
+                for v in vnames]
+        L += [md_table(["variant", "dev MRR (pooled)"]
+                       + [COND_LABEL.get(c, c) for c in conds if c in T["test"]], rows), ""]
 
     # ---- ablations -------------------------------------------------------
     abl_path = RESULTS / "ablations.json"
@@ -152,6 +195,17 @@ def main():
                 rows.append([COND_LABEL.get(c, c), SYS_LABEL[s], ic[s]["vocab"],
                              ic[s]["postings"], ic[s]["phonetic_terms"]])
     L += [md_table(["condition", "system", "vocabulary", "postings", "phonetic terms"], rows), ""]
+    if tun_path.exists() and S:
+        T = json.loads(tun_path.read_text())
+        w = S["window"]
+        rows = []
+        for c, ec in T["encode_cost"].items():
+            rows.append([COND_LABEL.get(c, c), ec["n_vectors"][w],
+                         f"{ec['encode_s'][w] / ec['audio_s'] * 3600:.0f}",
+                         f"{ec['audio_s'] / max(ec['encode_s'][w], 1e-9):.0f}x"])
+        L += [f"SENSE index ({w}): dense 1024-d vectors, GPU encoding cost of the audio "
+              "(the transcript systems' cost is the ASR pass instead).", "",
+              md_table(["condition", "vectors", "GPU s per audio hour", "speed vs real time"], rows), ""]
 
     figs = make_figures(R, abl_path)
     L += ["## 7. Figures", ""] + [f"![{f}]({f})" for f in figs] + [""]

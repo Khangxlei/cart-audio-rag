@@ -214,6 +214,34 @@ several times smaller than the naive form.
 
 ---
 
+## 4b. The SENSE baseline (added 2026-12-05)
+
+- **Why SENSE.** It is the most recent published speech-to-text retriever with
+  a public checkpoint (`LIA-AvignonUniversity/SENSE`, ASRU 2025), and it is the
+  opposite design to CART: no recognizer, so no transcript errors to repair.
+  That makes it the right state-of-the-art comparison.
+- **Used as released.** No fine-tuning on Spoken-SQuAD. Questions are embedded
+  with BGE-M3's dense vector, the target SENSE was distilled toward.
+- **Windowing.** SENSE was trained on short Common Voice clips, while passages
+  here average 61 s. Passages are embedded whole and as 10/20/30 s windows. The
+  last window is aligned to the end of the passage so every window in a batch
+  has the same length, because the pooling layer has no padding mask.
+- **Same tuning budget as CART.** 14 pooling variants (window × max/mean ×
+  mean-centering) are scored on the dev split only, pooled over conditions,
+  and one is fixed for test. The full variant table is in the report for
+  transparency.
+- **Same audio.** The noisy conditions call `degrade()` with the same seed as
+  the ASR stage, so every system sees the identical signal.
+- **Control.** BGE-M3 on the 1-best transcript separates "better text model"
+  from "no transcript". It turned out to be level with CART.
+- **Long inputs.** Chunked attention (exact, not an approximation) is used only
+  above 4,000 encoder frames; everything shorter runs the unmodified model code.
+- **Presentation.** The site and README say plainly that SENSE beats CART up to
+  10.9% WER. CART's case rests on the high-noise regime and on being a cheap
+  layer over an ASR pass a cascade already runs, not on topping every column.
+
+---
+
 ## 5. Things deliberately not done
 
 - **No rerun of the QA stage.** It is underpowered at 400 questions and the fix
