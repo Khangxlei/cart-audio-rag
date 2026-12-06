@@ -6,14 +6,20 @@ Two context formats are compared, which is the proposal's
 * ``plain``  -- the 1-best transcript of each retrieved segment.
 * ``alt``    -- the same transcript, but every low-confidence word is annotated
                 inline with the spellings the other beams proposed, e.g.
-                ``cell [or sail, shell]``, so the reader can recover from a
+                ``{cell|sail|shell}``, so the reader can recover from a
                 mistranscription instead of being misled by it.
+
+Both styles start from Whisper's original text (casing, punctuation, numbers),
+so the annotations are the only difference between them.
 """
 from __future__ import annotations
 
+import difflib
 import re
 
 import torch
+
+from .asr import normalize
 
 ANSWER_RE = re.compile(r"(?i)\banswer\s*:\s*")
 
@@ -36,16 +42,79 @@ _ALT_BRACE = re.compile(r"\{([^{}|]+)(?:\|[^{}]*)?\}")
 _ALT_BRACK = re.compile(r"\s*\[\s*or[^\]]*\]")
 
 
+_EDGE = re.compile(r"^(\W*)(.*?)(\W*)$", re.S)
+
+
+def _match_case(ref: str, s: str) -> str:
+    if len(ref) > 1 and ref.isupper():
+        return s.upper()
+    if ref[:1].isupper():
+        return s[:1].upper() + s[1:]
+    return s
+
+
+def _concat_with_owners(parts: list[str]) -> tuple[str, list[int]]:
+    owners: list[int] = []
+    for i, p in enumerate(parts):
+        owners.extend([i] * len(p))
+    return "".join(parts), owners
+
+
+def align_words_to_text(asr_result) -> tuple[list[str], dict[int, int]]:
+    """Map each recognized word to the whitespace token of the original text
+    that contains it.
+
+    The word list is normalized (lowercase, punctuation stripped) and can split
+    one text token into several words ("spin-off" -> spin, off; "9/11" -> 9,
+    11), so the mapping aligns the normalized characters rather than words.
+    Returns (text tokens, {word index -> token index}).
+    """
+    toks = asr_result.text.split()
+    ct, t_own = _concat_with_owners([normalize(t) for t in toks])
+    cw, w_own = _concat_with_owners([w.word for w in asr_result.words])
+    if ct == cw:
+        char_map = {k: k for k in range(len(cw))}
+    else:
+        char_map = {}
+        sm = difflib.SequenceMatcher(a=cw, b=ct, autojunk=False)
+        for blk in sm.get_matching_blocks():
+            for k in range(blk.size):
+                char_map[blk.a + k] = blk.b + k
+    mapping: dict[int, int] = {}
+    for k, j in enumerate(w_own):
+        if j not in mapping and k in char_map:
+            mapping[j] = t_own[char_map[k]]
+    return toks, mapping
+
+
 def render_context(asr_result, style: str = "plain", tau: float = 0.6, max_alts: int = 3) -> str:
+    """``plain``: Whisper's text as is.  ``alt``: the same text with every token
+    that holds a word below ``tau`` written as ``{1best|alt1|alt2|...}``.
+
+    Uncertain words inside one token share a brace group, alternatives take the
+    token's capitalization, and an alternative that is only the token without
+    its punctuation (``2000`` for ``$2.000``) is not shown.  With no uncertain
+    words, ``alt`` returns the plain text (whitespace-normalized).
+    """
     if style == "plain":
         return asr_result.text
-    parts = []
-    for w in asr_result.words:
-        if w.prob < tau and w.alts:
-            parts.append("{" + "|".join([w.word, *w.alts[:max_alts]]) + "}")
-        else:
-            parts.append(w.word)
-    return " ".join(parts)
+    toks, mapping = align_words_to_text(asr_result)
+    alts_by_tok: dict[int, list[str]] = {}
+    for j, w in enumerate(asr_result.words):
+        if w.prob < tau and w.alts and j in mapping:
+            lst = alts_by_tok.setdefault(mapping[j], [])
+            lst.extend(a for a in w.alts if a not in lst)
+    out = []
+    for i, t in enumerate(toks):
+        if i in alts_by_tok:
+            lead, core, trail = _EDGE.match(t).groups()
+            core_norm = normalize(core)
+            alts = [_match_case(core, a) for a in alts_by_tok[i] if a != core_norm][:max_alts]
+            if alts:
+                out.append(lead + "{" + "|".join([core, *alts]) + "}" + trail)
+                continue
+        out.append(t)
+    return " ".join(out)
 
 
 def build_prompt(question: str, contexts: list[str]) -> list[dict]:
