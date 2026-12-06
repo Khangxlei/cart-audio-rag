@@ -168,6 +168,15 @@ Reader: `Qwen/Qwen2.5-1.5B-Instruct`, top-3 retrieved segments as context. `*` =
 | babble -5 dB | Uniform N-best fusion (baseline 2) | 22938 | 179486 | 0 |
 | babble -5 dB | CART (ours) | 21991 | 173189 | 20071 |
 
+SenSE (baseline 4) keeps a dense index instead of postings: 1024-d float32 vectors, one per 20 s window (10 s hop) of passage audio. Its build cost is a GPU encoding pass over the 32.39 h of audio; the transcript systems' build cost is the ASR pass instead.
+
+| condition | system | vectors | index size | GPU s per audio hour | speed vs real time |
+|---|---|---|---|---|---|
+| clean | SenSE (baseline 4) | 10730 | 44.0 MB | 36.3 | 99x |
+| babble 5 dB | SenSE (baseline 4) | 10730 | 44.0 MB | 36.2 | 99x |
+| babble 0 dB | SenSE (baseline 4) | 10730 | 44.0 MB | 36.1 | 100x |
+| babble -5 dB | SenSE (baseline 4) | 10730 | 44.0 MB | 36.3 | 99x |
+
 ## 7. Figures
 
 ![fig_retrieval_vs_wer.png](fig_retrieval_vs_wer.png)
