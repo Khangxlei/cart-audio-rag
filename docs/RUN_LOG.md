@@ -58,6 +58,7 @@ are content-addressed, so the corpus can grow without invalidating cached ASR.
 | eval | 2591868 | **TIMEOUT** at 3 h — ran part of the ablations, checkpointing each condition |
 | eval | 2592136 | **COMPLETED** (01:13) — finished the ablations, ran QA, wrote `REPORT.md` |
 | eval | 2592137-9 | **COMPLETED** (~15 s each) — chain tail; every stage skipped as already complete |
+| qa | 2686536 | **COMPLETED** (05:57) — alternative-context rerun on Whisper's original text |
 
 Both prep jobs completed; the corpus is deterministic (content-addressed
 document ids), so the second run reproduced the first exactly. 2591149 is cited
@@ -108,9 +109,42 @@ Headline numbers (full tables in `results/REPORT.md`):
   difference is significant, and at 37% WER CART is nominally behind (F1 0.3212
   against 0.3311, p = 0.37). With 400 queries the F1 CI half-width is +/-0.043
   against effects of 0.003-0.007, so this stage cannot resolve a retrieval gain
-  of that size: underpowered, not negative. The one significant QA result is
-  that Alternative-Context Generation *hurts* the reader (-0.050 F1 on clean,
-  p = 0.003; -0.033 at 37% WER, p = 0.043).
+  of that size: underpowered, not negative. The run also found that
+  Alternative-Context Generation *hurts* the reader (-0.050 F1 on clean,
+  p = 0.003; -0.033 at 37% WER, p = 0.043). That result was later traced to a
+  confound and does not hold; see the rerun below.
+
+### Alternative-context rerun (job 2686536)
+
+`render_context(..., "alt")` built the annotated passage from `asr.words`,
+whose entries are normalized at transcription time (lowercase, everything but
+letters, digits and apostrophes removed), while plain context is Whisper's
+original `asr.text`. So `cart+altctx` lost casing, punctuation, sentence breaks
+and number formatting as well as gaining the `{a|b|c}` annotations.
+
+The rerun inserts the same annotations into Whisper's original text. Words are
+mapped to text tokens by aligning normalized characters, because Whisper's word
+list splits tokens such as `spin-off` and `9/11`; every low-confidence word was
+mapped, in all three conditions, and passages with no low-confidence word come
+out identical to plain context. Uncertain words inside one token share a brace
+group, and an alternative that is only the token without its punctuation
+(`2000` for `$2.000`) is not shown. On clean audio that leaves 1,250 brace groups
+for the 1,826 low-confidence words in the passages shown, against 1,826 before.
+
+Same 400 questions, CART's top 3, same reader and judge. Plain and the old
+format were rerun alongside so every comparison is paired:
+
+| condition | plain F1 | old alt F1 | new alt F1 | new vs plain p | new vs old p | judge plain / new |
+|---|---|---|---|---|---|---|
+| clean | 0.6353 | 0.5857 | 0.6191 | 0.091 | 0.039 | 0.685 / 0.675 |
+| babble 0 dB | 0.5806 | 0.5492 | 0.5745 | 0.665 | 0.128 | 0.625 / 0.645 |
+| babble -5 dB | 0.3223 | 0.3019 | 0.3204 | 0.879 | 0.086 | 0.3625 / 0.370 |
+
+The reruns of plain and the old format reproduced the stored F1 to within
+0.006 (0.6353 against 0.6330, 0.5857 against 0.5794 on clean), which is the
+run-to-run variation of batched GPU generation. Conclusion: about two-thirds of
+the clean-audio loss was formatting, and the alternatives themselves are
+neutral in the prompt at every noise level.
 
 ## Failures and fixes
 

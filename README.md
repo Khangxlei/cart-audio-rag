@@ -152,10 +152,23 @@ doubles token-F1 (0.3311 → 0.6632). Below ~10% WER retrieval is the bottleneck
 and a retrieval fix helps; at 37% WER the bottleneck has moved into the
 transcript itself, which no retrieval layer can recover.
 
-One downstream result *is* adequately powered and negative: **Alternative-Context
-Generation hurts.** Handing the reader `{cell|sail} membrane` costs −0.050
-token-F1 on clean audio (*p* = 0.003). Alternatives belong in the index, not the
-prompt.
+**Alternative-Context Generation is neutral, not harmful.** The first run
+handed the reader `{cell|sail} membrane` annotations and lost 0.050 token-F1 on
+clean audio (*p* = 0.003), but that context was rebuilt from the normalized
+word list: lowercased, punctuation and sentence breaks stripped, `3.5` turned
+into `35`. Rerun with the annotations inserted into Whisper's original text, so
+that the alternatives are the only difference from plain context:
+
+| WER | Plain | Alternatives, normalized text | Alternatives, Whisper text | *p* (Whisper text vs plain) |
+|---|---|---|---|---|
+| 4.2% | 0.635 | 0.586 | 0.619 | 0.09 |
+| 10.9% | 0.581 | 0.549 | 0.575 | 0.66 |
+| 37.2% | 0.322 | 0.302 | 0.320 | 0.88 |
+
+About two-thirds of the original loss was the formatting. The alternatives
+themselves neither help nor significantly hurt this reader at any noise level,
+so for retrieval-augmented QA they earn their keep in the index, where CART uses
+them, rather than in the prompt.
 
 Full tables, confidence intervals and figures: **[results/REPORT.md](results/REPORT.md)**.
 

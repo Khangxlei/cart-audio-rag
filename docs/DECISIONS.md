@@ -102,11 +102,15 @@ behind. With 400 questions the F1 interval is ±0.043 against effects of
 0.003–0.010, so the stage cannot resolve them. The site says "underpowered, not
 negative" and recommends a rerun on the full test split.
 
-**Alternative-Context Generation is reported too**, because it is the one
-downstream result that *is* adequately powered, and it is negative: handing the
-reader `{cell|sail}` disjunctions costs 0.050 token-F1 on clean audio
-(p = 0.003). It is a genuine contribution — it saves the next person the
-experiment.
+**Alternative-Context Generation is reported too, with a correction.** The
+first run found that handing the reader `{cell|sail}` disjunctions costs 0.050
+token-F1 on clean audio (p = 0.003). A review of the code showed that the
+annotated context was rebuilt from the normalized word list, while plain context
+used Whisper's original text, so the comparison changed formatting as well as
+adding alternatives. With the annotations inserted into Whisper's text instead,
+the cost falls to 0.016 (p = 0.09) on clean audio and to within 0.006 at higher
+WER, none of it significant. The README now reports the alternatives as neutral
+in the prompt, and keeps both runs so the correction is visible.
 
 **Nothing was altered, removed or reframed to make CART look better than it
 measured.** Every number on the site and in the README traces to
