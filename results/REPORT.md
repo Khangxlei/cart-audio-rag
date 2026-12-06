@@ -23,6 +23,7 @@ Recognizer: `faster-whisper small.en`, beam search with 8 beams. CART configurat
 | BM25 / Whisper 1-best (baseline 1) | 0.7197 | 0.8814 | 0.9142 | 0.8198 | 0.7892 | [0.778, 0.800] | 0.07 |
 | Uniform N-best fusion (baseline 2) | 0.7277 | 0.8863 | 0.9184 | 0.8260 | 0.7961* | [0.785, 0.806] | 0.07 |
 | Dense retrieval / 1-best (baseline 3) | 0.5944 | 0.8341 | 0.8993 | 0.7471 | 0.6984v | [0.687, 0.711] | 3.95 |
+| SenSE (baseline 4) | xx | xx | xx | xx | xx | [xx, xx] | xx |
 | CART (ours) | 0.7262 | 0.8876 | 0.9199 | 0.8263 | 0.7960* | [0.785, 0.806] | 41.60 |
 
 ### babble 5 dB  (WER 5.7%, n=4021 queries over 1896 passages)
@@ -33,6 +34,7 @@ Recognizer: `faster-whisper small.en`, beam search with 8 beams. CART configurat
 | BM25 / Whisper 1-best (baseline 1) | 0.7048 | 0.8717 | 0.9048 | 0.8075 | 0.7760 | [0.765, 0.787] | 0.06 |
 | Uniform N-best fusion (baseline 2) | 0.7202 | 0.8811 | 0.9135 | 0.8195 | 0.7891* | [0.778, 0.799] | 0.07 |
 | Dense retrieval / 1-best (baseline 3) | 0.5906 | 0.8279 | 0.9000 | 0.7450 | 0.6955v | [0.684, 0.708] | 3.95 |
+| SenSE (baseline 4) | xx | xx | xx | xx | xx | [xx, xx] | xx |
 | CART (ours) | 0.7157 | 0.8841 | 0.9162 | 0.8196 | 0.7883* | [0.777, 0.798] | 42.96 |
 
 ### babble 0 dB  (WER 10.9%, n=4021 queries over 1896 passages)
@@ -43,6 +45,7 @@ Recognizer: `faster-whisper small.en`, beam search with 8 beams. CART configurat
 | BM25 / Whisper 1-best (baseline 1) | 0.6802 | 0.8488 | 0.8866 | 0.7849 | 0.7521 | [0.740, 0.764] | 0.14 |
 | Uniform N-best fusion (baseline 2) | 0.6936 | 0.8572 | 0.8968 | 0.7968 | 0.7646* | [0.753, 0.775] | 0.06 |
 | Dense retrieval / 1-best (baseline 3) | 0.5660 | 0.8115 | 0.8759 | 0.7208 | 0.6712v | [0.658, 0.684] | 3.96 |
+| SenSE (baseline 4) | xx | xx | xx | xx | xx | [xx, xx] | xx |
 | CART (ours) | 0.6976 | 0.8645 | 0.9040 | 0.8022 | 0.7694* | [0.758, 0.780] | 61.86 |
 
 ### babble -5 dB  (WER 37.2%, n=4021 queries over 1896 passages)
@@ -53,6 +56,7 @@ Recognizer: `faster-whisper small.en`, beam search with 8 beams. CART configurat
 | BM25 / Whisper 1-best (baseline 1) | 0.4942 | 0.6767 | 0.7364 | 0.6128 | 0.5736 | [0.559, 0.587] | 0.06 |
 | Uniform N-best fusion (baseline 2) | 0.5101 | 0.6894 | 0.7498 | 0.6269 | 0.5879* | [0.574, 0.602] | 0.06 |
 | Dense retrieval / 1-best (baseline 3) | 0.4089 | 0.6511 | 0.7463 | 0.5680 | 0.5121v | [0.499, 0.526] | 3.96 |
+| SenSE (baseline 4) | xx | xx | xx | xx | xx | [xx, xx] | xx |
 | CART (ours) | 0.5208 | 0.7147 | 0.7722 | 0.6451 | 0.6046* | [0.591, 0.618] | 81.90 |
 
 ## 3. Queries that mention a named entity
@@ -121,6 +125,7 @@ Reader: `Qwen/Qwen2.5-1.5B-Instruct`, top-3 retrieved segments as context. `*` =
 | BM25 / reference transcript (upper bound) | 0.5850 | 0.6632* | [0.619, 0.705] | 0.7100 |
 | BM25 / Whisper 1-best (baseline 1) | 0.5300 | 0.6296 | [0.585, 0.672] | 0.6775 |
 | Uniform N-best fusion (baseline 2) | 0.5275 | 0.6308 | [0.587, 0.672] | 0.6775 |
+| SenSE (baseline 4) | xx | xx | [xx, xx] | xx |
 | CART (ours) | 0.5325 | 0.6330 | [0.589, 0.674] | 0.6825 |
 | cart+altctx | 0.4875 | 0.5794v | [0.534, 0.624] | 0.6300 |
 
@@ -131,6 +136,7 @@ Reader: `Qwen/Qwen2.5-1.5B-Instruct`, top-3 retrieved segments as context. `*` =
 | BM25 / reference transcript (upper bound) | 0.5850 | 0.6632* | [0.619, 0.705] | 0.7100 |
 | BM25 / Whisper 1-best (baseline 1) | 0.4700 | 0.5712 | [0.527, 0.614] | 0.6125 |
 | Uniform N-best fusion (baseline 2) | 0.4750 | 0.5708 | [0.526, 0.614] | 0.6175 |
+| SenSE (baseline 4) | xx | xx | [xx, xx] | xx |
 | CART (ours) | 0.4800 | 0.5785 | [0.535, 0.621] | 0.6275 |
 | cart+altctx | 0.4350 | 0.5463 | [0.500, 0.589] | 0.5925 |
 
@@ -141,6 +147,7 @@ Reader: `Qwen/Qwen2.5-1.5B-Instruct`, top-3 retrieved segments as context. `*` =
 | BM25 / reference transcript (upper bound) | 0.5850 | 0.6632* | [0.619, 0.705] | 0.7100 |
 | BM25 / Whisper 1-best (baseline 1) | 0.2525 | 0.3311 | [0.289, 0.373] | 0.3675 |
 | Uniform N-best fusion (baseline 2) | 0.2475 | 0.3286 | [0.287, 0.371] | 0.3650 |
+| SenSE (baseline 4) | xx | xx | [xx, xx] | xx |
 | CART (ours) | 0.2350 | 0.3212 | [0.282, 0.363] | 0.3575 |
 | cart+altctx | 0.2200 | 0.2985v | [0.259, 0.340] | 0.3500 |
 
