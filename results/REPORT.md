@@ -125,6 +125,7 @@ Reader: `Qwen/Qwen2.5-1.5B-Instruct`, top-3 retrieved segments as context. `*` =
 | BM25 / reference transcript (upper bound) | 0.5850 | 0.6632* | [0.619, 0.705] | 0.7100 |
 | BM25 / Whisper 1-best (baseline 1) | 0.5300 | 0.6296 | [0.585, 0.672] | 0.6775 |
 | Uniform N-best fusion (baseline 2) | 0.5275 | 0.6308 | [0.587, 0.672] | 0.6775 |
+| Dense retrieval / 1-best (baseline 3) | 0.4725 | 0.5694v | [0.525, 0.613] | 0.6275 |
 | SenSE (baseline 4) | 0.5150 | 0.6315 | [0.588, 0.674] | 0.6800 |
 | CART (ours) | 0.5325 | 0.6330 | [0.589, 0.674] | 0.6825 |
 | cart+altctx | 0.5225 | 0.6191 | [0.576, 0.661] | 0.6850 |
@@ -136,6 +137,7 @@ Reader: `Qwen/Qwen2.5-1.5B-Instruct`, top-3 retrieved segments as context. `*` =
 | BM25 / reference transcript (upper bound) | 0.5850 | 0.6632* | [0.619, 0.705] | 0.7100 |
 | BM25 / Whisper 1-best (baseline 1) | 0.4700 | 0.5712 | [0.527, 0.614] | 0.6125 |
 | Uniform N-best fusion (baseline 2) | 0.4750 | 0.5708 | [0.526, 0.614] | 0.6175 |
+| Dense retrieval / 1-best (baseline 3) | 0.4075 | 0.4913v | [0.446, 0.537] | 0.5575 |
 | SenSE (baseline 4) | xx | xx | [xx, xx] | xx |
 | CART (ours) | 0.4800 | 0.5785 | [0.535, 0.621] | 0.6275 |
 | cart+altctx | 0.4575 | 0.5745 | [0.530, 0.617] | 0.6450 |
@@ -147,6 +149,7 @@ Reader: `Qwen/Qwen2.5-1.5B-Instruct`, top-3 retrieved segments as context. `*` =
 | BM25 / reference transcript (upper bound) | 0.5850 | 0.6632* | [0.619, 0.705] | 0.7100 |
 | BM25 / Whisper 1-best (baseline 1) | 0.2525 | 0.3311 | [0.289, 0.373] | 0.3675 |
 | Uniform N-best fusion (baseline 2) | 0.2475 | 0.3286 | [0.287, 0.371] | 0.3650 |
+| Dense retrieval / 1-best (baseline 3) | 0.2350 | 0.3088 | [0.266, 0.351] | 0.3525 |
 | SenSE (baseline 4) | xx | xx | [xx, xx] | xx |
 | CART (ours) | 0.2350 | 0.3212 | [0.282, 0.363] | 0.3575 |
 | cart+altctx | 0.2275 | 0.3204 | [0.281, 0.361] | 0.3700 |
