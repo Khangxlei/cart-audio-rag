@@ -124,6 +124,10 @@ button, input { font: inherit; }
 .results tbody td:last-child { color: var(--good); font-weight: 700; }
 .results tbody tr:last-child { background: var(--good-soft); }
 .source-link { margin-top: 12px; font-size: .875rem; }
+.results.plain tbody td:last-child { color: inherit; font-weight: inherit; }
+.results.plain tbody tr:last-child { background: none; }
+.source-list { margin: 14px 0 0; padding-left: 1.1em; color: var(--fg-muted); font-size: .875rem; }
+.source-list li + li { margin-top: 4px; }
 
 .site-footer { border-top: 1px solid var(--rule); margin-top: 16px; padding: 20px 0; color: var(--fg-muted); font-size: .83rem; }
 

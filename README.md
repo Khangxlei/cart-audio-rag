@@ -11,7 +11,7 @@ the key term in that segment was transcribed wrongly.
 
 ![The CART interactive demo: picking a question, inspecting per-word confidence, following the three index channels, and watching the ranking change when the confidence gate is switched off](docs/assets/demo.gif)
 
-*The [interactive demo](https://khangxlei.github.io/cart-audio-rag/demo.html) runs the scorer in the browser over 825 real transcripts. Switching off the confidence gate reproduces the paper's main ablation live: the answer falls from rank 5 to rank 13.*
+*The [interactive demo](https://khangxlei.github.io/cart-audio-rag/demo.html) runs the scorer in the browser over 825 real transcripts. Switching off the confidence gate reproduces the paper's main ablation live: the answer falls from rank 4 to rank 13.*
 
 ---
 
@@ -201,6 +201,13 @@ grapheme-to-phoneme (with **assertions on actual phoneme output**, not just
 absence of a crash), pathological-token handling, retrieval, the dense model,
 the reader tokenizer and Whisper N-best extraction.
 
+Two further checks need no data, GPU or model download:
+
+```bash
+python -m unittest discover -s tests     # scorer, context rendering, metrics
+python scripts/check_demo_port.py        # docs/cart.js against the Python scorer; needs node
+```
+
 That last point is not paranoia. A missing NLTK resource once made G2P return
 empty phonemes for every word, which scores phonetic similarity 1.00 for all
 pairs and silently disables half the method — while every downstream number
@@ -229,7 +236,8 @@ cached ASR or shuffling the dev/test split.
 
 Four acoustic conditions are produced from the same audio by adding babble noise
 at a target SNR (`cart/audio.py`), giving a WER sweep that spans the regime the
-method is motivated by:
+method is motivated by. The noise is synthetic: white noise shaped to a
+speech-like spectrum, not recorded multi-talker babble.
 
 | Condition | SNR | WER | NE-WER |
 |---|---|---|---|
@@ -325,6 +333,7 @@ cart/
   evaluate.py     system construction and evaluation loops
   config.py       all hyperparameters in one place
 scripts/          01→07 pipeline stages, env validation, Slurm jobs
+tests/            CPU-only unit tests for the scorer, context rendering and metrics
 docs/             project page (GitHub Pages), run log, design decisions
 results/          committed findings: REPORT.md, *.json, figures
 ```

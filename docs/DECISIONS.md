@@ -169,7 +169,7 @@ channels, re-rank live against both baselines, and compare pronunciations. τ, �
 
 **The best thing in it is the gate toggle.** Unticking the confidence gate
 reproduces the paper's most important ablation in the browser — the answer falls
-from rank 5 to rank 13, and the page explains why. That is the GIF in the
+from rank 4 to rank 13, and the page explains why. That is the GIF in the
 README.
 
 ### The data, and an honest limitation

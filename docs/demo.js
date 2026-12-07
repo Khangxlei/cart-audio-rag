@@ -7,7 +7,9 @@
   'use strict';
 
   var DATA = null;
-  var state = { qid: null, word: null, cond: null };
+  // custom: a question the visitor typed, or null while a listed question is
+  // shown. inspect: id of the passage steps 2 and 3 show for a typed question.
+  var state = { qid: null, word: null, cond: null, custom: null, inspect: null };
   var TUNED = { tau: 0.8, lam: 2.0, theta: 0.55, alpha: 0.5, gate: true };
 
   var el = function (id) { return document.getElementById(id); };
@@ -108,6 +110,15 @@
     el('querySelect').addEventListener('change', function (event) {
       selectQuery(event.target.value);
     });
+    el('askForm').addEventListener('submit', function (event) {
+      event.preventDefault();
+      askCustom(el('askInput').value);
+    });
+    el('ranks').addEventListener('click', function (event) {
+      var b = event.target.closest('.pick');
+      if (b && state.custom) inspectPassage(b.dataset.doc);
+    });
+    drawTopics();
 
     el('wordA').addEventListener('input', playground);
     el('wordB').addEventListener('input', playground);
@@ -193,7 +204,12 @@
         });
         markQueries();
         buildQuestions();
-        selectQuery(state.qid);
+        if (state.custom) {
+          el('querySelect').selectedIndex = -1;
+          inspectPassage(state.inspect);
+        } else {
+          selectQuery(state.qid);
+        }
       });
       box.appendChild(b);
     });
@@ -201,29 +217,38 @@
   }
 
   function currentQuery() {
+    if (state.custom) return state.custom;
     for (var i = 0; i < DATA.queries.length; i++) {
       if (DATA.queries[i].qid === state.qid) return DATA.queries[i];
     }
     return DATA.queries[0];
   }
 
+  function passageMeta(doc) {
+    var cond = state.cond;
+    var werPct = ((DATA.wer && DATA.wer[cond] != null) ? DATA.wer[cond] * 100 : 0).toFixed(1);
+    var conf = doc.conds[cond].conf;
+    return ' &middot; condition: <b>' + esc(cond) + '</b> (' + werPct + '% WER)' +
+      ' &middot; passage confidence c = <b>' + conf.toFixed(3) + '</b>, so the gate (1−c) = <b>' +
+      (1 - conf).toFixed(3) + '</b>';
+  }
+
   function selectQuery(qid) {
     state.qid = qid;
     state.word = null;
+    state.custom = null;
+    state.inspect = null;
+    el('app').classList.remove('is-custom');
+    el('askStatus').textContent = '';
     el('querySelect').value = qid;
     var q = currentQuery();
     var doc = DATA.byId[q.gold];
-    var cond = state.cond;
-    var werPct = ((DATA.wer && DATA.wer[cond] != null) ? DATA.wer[cond] * 100 : 0).toFixed(1);
 
-    var conf = doc.conds[cond].conf;
     el('queryCard').innerHTML =
       '<div class="q">“' + esc(q.q) + '”</div>' +
       '<div class="meta">answer: <b>' + esc((q.answers || []).join(' / ')) + '</b>' +
       ' &middot; answer passage: <b>' + esc(doc && doc.title ? doc.title : q.gold) + '</b>' +
-      ' &middot; condition: <b>' + esc(cond) + '</b> (' + werPct + '% WER)' +
-      ' &middot; passage confidence c = <b>' + conf.toFixed(3) + '</b>, so the gate (1−c) = <b>' +
-      (1 - conf).toFixed(3) + '</b></div>' +
+      passageMeta(doc) + '</div>' +
       (q.missing && q.missing.length
         ? '<div class="tagline">lost by the recognizer in this passage: ' +
           q.missing.map(function (m) { return '<span class="missing">' + esc(m) + '</span>'; }).join('') +
@@ -233,10 +258,74 @@
     rerank();
   }
 
+  /* A typed question has no known answer passage, so steps 2 and 3 show a
+     passage the visitor selects from the rankings, starting with CART's top
+     hit. The scoring path is the same one the listed questions use. */
+  function targetId(q) { return q.custom ? state.inspect : q.gold; }
+
+  function queryTerms(text) {
+    return CART.tokenize(text).filter(function (t) {
+      return DATA.stopset[t] !== 1 && CART.indexable(t);
+    });
+  }
+
+  function askCustom(text) {
+    var status = el('askStatus');
+    text = (text || '').trim();
+    if (!queryTerms(text).length) {
+      status.textContent = 'Type a question with at least one content word.';
+      return;
+    }
+    var q = { qid: null, q: text, custom: true };
+    var cart = evaluate(q, knobs())[2];
+    var top = cart.sc.order[0];
+    if (!(cart.sc.total[top] > 0)) {
+      status.textContent = 'No passage in this collection matches those words.';
+      return;
+    }
+    status.textContent = '';
+    state.custom = q;
+    state.qid = null;
+    el('querySelect').selectedIndex = -1;
+    el('app').classList.add('is-custom');
+    inspectPassage(cart.ret.bm25.docIds[top]);
+  }
+
+  function inspectPassage(id) {
+    var q = state.custom;
+    var doc = DATA.byId[id];
+    state.inspect = id;
+    state.word = null;
+    // grapheme-to-phoneme cannot run in the browser, so a typed word gets
+    // sound matching only if its pronunciation shipped with the data
+    var silent = queryTerms(q.q).filter(function (t) { return !DATA.phones[t]; });
+    el('queryCard').innerHTML =
+      '<div class="q">“' + esc(q.q) + '”</div>' +
+      '<div class="meta">your question &middot; selected passage: <b>' +
+      esc(doc.title || id) + '</b>' + passageMeta(doc) + '</div>' +
+      (silent.length
+        ? '<div class="tagline">no pronunciation shipped, matched by spelling only: ' +
+          silent.map(function (m) { return '<span class="missing">' + esc(m) + '</span>'; }).join('') +
+          '</div>'
+        : '');
+    rerank();
+  }
+
+  function drawTopics() {
+    var seen = Object.create(null), titles = [];
+    DATA.docs.forEach(function (d) {
+      if (d.title && !seen[d.title]) { seen[d.title] = 1; titles.push(d.title.replace(/_/g, ' ')); }
+    });
+    titles.sort();
+    el('passageCount').textContent = DATA.docs.length;
+    el('topicCount').textContent = titles.length;
+    el('topicList').textContent = titles.join(' · ');
+  }
+
   // -------------------------------------------------------------- step 2
   function drawTranscript() {
     var q = currentQuery();
-    var doc = DATA.byId[q.gold];
+    var doc = DATA.byId[targetId(q)];
     var cond = state.cond;
     var c = doc.conds[cond];
     var tau = +el('tau').value;
@@ -258,12 +347,14 @@
     });
 
     el('goldText').textContent = doc.gold;
+    // reference text ships only for the listed questions' answer passages
+    el('goldText').parentNode.hidden = !doc.gold;
     el('wordInfo').textContent = 'Select a word to inspect it.';
   }
 
   function showWord(i) {
     var q = currentQuery();
-    var c = DATA.byId[q.gold].conds[state.cond];
+    var c = DATA.byId[targetId(q)].conds[state.cond];
     var w = c.words[i];
     state.word = i;
     Array.prototype.forEach.call(el('transcript').querySelectorAll('.tw'), function (s) {
@@ -326,7 +417,7 @@
     return SYSTEMS.map(function (s) {
       var ret = retrieverFor(s, cfg);
       var sc = CART.score(ret, q.q, DATA);
-      var goldIdx = ret.bm25.docIds.indexOf(q.gold);
+      var goldIdx = ret.bm25.docIds.indexOf(targetId(q));
       return { sys: s, ret: ret, sc: sc, goldIdx: goldIdx,
                rank: sc.order.indexOf(goldIdx) + 1 };
     });
@@ -418,30 +509,42 @@
   }
 
   function drawRanks(results) {
+    var custom = !!state.custom;
     var html = results.map(function (r) {
       var top = r.sc.order.slice(0, 6);
       var items = top.map(function (di, i) {
-        var d = DATA.byId[r.ret.bm25.docIds[di]];
+        var id = r.ret.bm25.docIds[di];
+        var d = DATA.byId[id];
         var isGold = di === r.goldIdx;
         var sc = r.sc.total[di];
+        var name = esc(d && d.title ? d.title : id);
         return '<li class="' + (isGold ? 'isgold' : '') + '">' +
           '<span class="pos">' + (i + 1) + '.</span>' +
-          '<span class="ttl">' + esc(d && d.title ? d.title : r.ret.bm25.docIds[di]) +
-          (isGold ? ' ← answer' : '') + '</span>' +
+          '<span class="ttl">' +
+          (custom ? '<button type="button" class="pick" data-doc="' + esc(id) + '">' + name + '</button>' : name) +
+          (isGold ? (custom ? ' ← selected' : ' ← answer') : '') + '</span>' +
           '<span class="sc">' + sc.toFixed(3) + '</span></li>';
       }).join('');
       var found = r.rank > 0;
       return '<div class="rank' + (r.sys.ours ? ' ours' : '') + '">' +
         '<div class="rhead"><h3>' + esc(r.sys.label) + '</h3>' +
-        '<div class="gold">' + esc(r.sys.note) + ' &middot; answer at rank <b>' +
+        '<div class="gold">' + esc(r.sys.note) + ' &middot; ' +
+        (custom ? 'selected passage' : 'answer') + ' at rank <b>' +
         (found ? r.rank : '—') + '</b>' +
         (found ? ' &middot; RR ' + (1 / r.rank).toFixed(3) : '') + '</div></div>' +
         '<ol>' + items + '</ol></div>';
     }).join('');
     el('ranks').innerHTML = html;
 
-    var base = results[0].rank, ours = results[2].rank;
     var note = el('rankNote');
+    if (custom) {
+      note.hidden = false;
+      note.className = 'note';
+      note.textContent = 'Each list shows a system’s top six passages for your question. ' +
+        'Select a title to inspect that passage in steps 2 and 3.';
+      return;
+    }
+    var base = results[0].rank, ours = results[2].rank;
     note.hidden = !base || !ours;
     if (note.hidden) return;
 

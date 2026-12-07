@@ -19,6 +19,21 @@
 }
 .query-controls .hint { margin-top: 4px; font-size: .8rem; color: var(--fg-muted); }
 
+/* ---------------- typed question ---------------- */
+.ask { margin-bottom: 16px; }
+.ask label { display: block; font-weight: 700; margin-bottom: 4px; }
+.askrow { display: flex; flex-wrap: wrap; gap: 8px; }
+.askrow input {
+  flex: 1 1 320px; max-width: 610px; padding: 9px; border: 1px solid var(--rule);
+  background: var(--bg-soft); color: var(--fg);
+}
+.ask .hint { margin-top: 4px; font-size: .8rem; color: var(--fg-muted); max-width: 80ch; }
+.topics { margin-top: 6px; font-size: .8rem; }
+.topics summary { cursor: pointer; color: var(--accent); }
+/* wording that differs between a listed question and a typed one */
+.when-custom, .is-custom .when-picker { display: none; }
+.is-custom .when-custom { display: inline; }
+
 /* ---------------- query chips ---------------- */
 .chip {
   border: 1px solid var(--rule); background: var(--bg-soft); color: var(--fg);
@@ -153,6 +168,10 @@
 .rank li .pos { color: var(--fg-faint); font-variant-numeric: tabular-nums; min-width: 17px; }
 .rank li .ttl { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rank li .sc { font-variant-numeric: tabular-nums; color: var(--fg-muted); font-size: 12.5px; }
+.pick {
+  font: inherit; color: var(--accent); background: none; border: 0; padding: 0;
+  cursor: pointer; text-decoration: underline; text-underline-offset: .2em;
+}
 .bar { height: 3px; background: var(--accent); border-radius: 2px; margin-top: 3px; }
 
 /* ---------------- playground ---------------- */

@@ -24,7 +24,7 @@
     <header class="demo-hero">
       <p class="eyebrow">Interactive demo</p>
       <h1>From transcript to ranking</h1>
-      <p class="lead">Choose a Spoken-SQuAD question, inspect the recognizer’s transcript, and see how spelling and sound change the search results. The rankings update in your browser as you adjust the settings.</p>
+      <p class="lead">Choose a Spoken-SQuAD question or type your own, inspect the recognizer’s transcript, and see how spelling and sound change the search results. The rankings update in your browser as you adjust the settings.</p>
     </header>
 
     <p id="loading" class="loading" role="status">Loading transcripts…</p>
@@ -37,7 +37,7 @@
       <div class="step-head"><span class="num">1</span>
         <div>
           <h2>Choose a question</h2>
-          <p class="sub">Each question contains a word that’s present in the reference answer passage and missing from the recognizer’s transcript.</p>
+          <p class="sub">Each listed question contains a word that’s present in the reference answer passage and missing from the recognizer’s transcript.</p>
         </div>
       </div>
       <div id="queryControls" class="query-controls">
@@ -45,6 +45,19 @@
         <select id="querySelect"></select>
         <p class="hint">Default CART ranking compared with transcript-only search. ↑ Higher · = Same · ↓ Lower</p>
       </div>
+      <form id="askForm" class="ask">
+        <label for="askInput">Or type your own question</label>
+        <div class="askrow">
+          <input type="text" id="askInput" spellcheck="false" autocomplete="off">
+          <button type="submit" class="minibtn">Search</button>
+        </div>
+        <p class="hint">Searches the same <span id="passageCount"></span> passages. A typed question has no marked answer, so the rankings show each system’s top passages and you choose which one to inspect. Words without a shipped pronunciation are matched by spelling only.</p>
+        <details class="topics">
+          <summary>Topics in this collection (<span id="topicCount"></span> Wikipedia articles)</summary>
+          <p id="topicList" class="hint"></p>
+        </details>
+        <p id="askStatus" class="hint" role="status"></p>
+      </form>
       <div id="queryCard" class="qcard"></div>
     </section>
     <section class="step">
@@ -71,7 +84,7 @@
       <div class="step-head"><span class="num">3</span>
         <div>
           <h2>Follow the matches</h2>
-          <p class="sub">See which words match the answer passage through the transcript, alternative spellings, or sound.</p>
+          <p class="sub">See which words match the <span class="when-picker">answer</span><span class="when-custom">selected</span> passage through the transcript, alternative spellings, or sound.</p>
         </div>
       </div>
       <div id="channels" class="channels"></div>
@@ -80,7 +93,7 @@
       <div class="step-head"><span class="num">4</span>
         <div>
           <h2>Compare the rankings</h2>
-          <p class="sub">The same query against three systems over the same passages. The answer passage is highlighted. Adjust the settings to see how the ranking changes.</p>
+          <p class="sub">The same query against three systems over the same passages. The <span class="when-picker">answer</span><span class="when-custom">selected</span> passage is highlighted. Adjust the settings to see how the ranking changes.</p>
         </div>
       </div>
 
@@ -145,7 +158,7 @@
 
   <footer class="site-footer">
     <div class="wrap footer-inner">
-      <p><strong>Khang Le</strong> · Worcester Polytechnic Institute · DS547 Information Retrieval</p>
+      <p><strong>Khang Le, Yibo Zhao, Luke Frauton, Gleb Vlasov</strong> · Worcester Polytechnic Institute · DS547 Information Retrieval</p>
       <a href="./">Project overview <span aria-hidden="true">↗</span></a>
     </div>
   </footer>

@@ -7,14 +7,16 @@
  * shipped in demo_data.json.
  *
  * Deliberately dependency-free and synchronous: the sample is small enough
- * (~60 passages) that a full rescore takes a few milliseconds.
+ * (825 passages) that a full rescore takes a few milliseconds.
  */
 
 (function (global) {
   'use strict';
 
   var MAX_TERM_LEN = 25;
-  var PUNCT = /[^\w']+/g;
+  // Python's \w is Unicode-aware and JavaScript's is ASCII-only, so spell the
+  // class out: otherwise a query word such as "ergänzungsschulen" loses its ä.
+  var PUNCT = /[^\p{L}\p{N}_']+/gu;
 
   function normalize(tok) {
     return tok.toLowerCase().replace(PUNCT, '').replace(/^'+|'+$/g, '');

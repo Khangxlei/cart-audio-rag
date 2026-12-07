@@ -17,6 +17,8 @@
       <div class="nav-links">
         <a href="#method">Method</a>
         <a href="#results">Results</a>
+        <a href="#findings">Findings</a>
+        <a href="#data">Data</a>
         <a class="nav-demo" href="demo.html">Demo <span aria-hidden="true">↗</span></a>
       </div>
     </nav>
@@ -33,11 +35,11 @@
       <figure class="example">
         <figcaption>Example transcription error</figcaption>
         <dl>
-          <div><dt>Spoken phrase</dt><dd>the <strong>cell</strong> membrane</dd></div>
-          <div><dt>Recognized as</dt><dd>the <mark>sail</mark> membrane</dd></div>
-          <div><dt>Search term</dt><dd><strong>cell</strong></dd></div>
+          <div><dt>Spoken phrase</dt><dd>Abhisit <strong>Vejjajiva</strong></dd></div>
+          <div><dt>Recognized as</dt><dd>abbasit <mark>vejajiva</mark></dd></div>
+          <div><dt>Search term</dt><dd><strong>Vejjajiva</strong></dd></div>
         </dl>
-        <p>Matching how words sound can surface the passage even when the transcript says “sail.”</p>
+        <p>From the demo collection. The transcript never contains the name, but the two spellings sound 74% alike, so sound matching still ties the question to this passage.</p>
       </figure>
     </section>
 
@@ -75,11 +77,65 @@
         <p class="source-link"><a href="https://github.com/Khangxlei/cart-audio-rag/blob/main/results/REPORT.md">Full experimental results <span aria-hidden="true">↗</span></a></p>
       </div>
     </section>
+
+    <section class="project-section" id="findings" aria-labelledby="findings-title">
+      <div>
+        <p class="eyebrow">Findings</p>
+        <h2 id="findings-title">What the experiments showed.</h2>
+      </div>
+      <dl class="method-list">
+        <div><dt>Weighting by uncertainty matters most</dt><dd>Sound matches count for more in passages the recognizer was less sure about. Without that weighting, MRR at 37.2% word error rate falls from 0.6046 to 0.4639, below transcript-only search.</dd></div>
+        <div><dt>The confidence threshold buys speed, not accuracy</dt><dd>Expanding every word instead of only the uncertain ones scores slightly higher (0.8027 against 0.7960 on clean audio) and takes about three times as long per query (107 ms against 37 ms).</dd></div>
+        <div><dt>Targeting pays off as the audio gets worse</dt><dd>Against a baseline that indexes every alternative spelling, CART is within 0.001 MRR at 4.2% and 5.7% word error rate and ahead from 10.9% upward (0.6046 against 0.5879 at 37.2%).</dd></div>
+        <div><dt>Better retrieval has not yet shown up in answers</dt><dd>A small language model answered 400 questions at each of three noise levels from the top three passages. Answer quality with CART and with transcript-only search was not significantly different.</dd></div>
+        <div><dt>Alternatives belong in the index, not the prompt</dt><dd>Showing the answering model the alternative spellings inside the passage text did not improve its answers at any of those noise levels.</dd></div>
+      </dl>
+    </section>
+
+    <section class="project-section" id="data" aria-labelledby="data-title">
+      <div>
+        <p class="eyebrow">Data</p>
+        <h2 id="data-title">Spoken-SQuAD at four noise levels.</h2>
+        <p class="section-copy">1,896 spoken passages (32.4 hours) and 5,332 questions: 1,311 to tune the settings and 4,021 held out for the results above.</p>
+      </div>
+      <div>
+        <table class="results plain">
+          <caption>Word error rate of the recognizer (Whisper small.en), overall and on named entities.</caption>
+          <thead>
+            <tr><th scope="col">Audio</th><th scope="col">All words</th><th scope="col">Named entities</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Clean</th><td>4.2%</td><td>11.0%</td></tr>
+            <tr><th scope="row">Noise at 5 dB</th><td>5.7%</td><td>14.3%</td></tr>
+            <tr><th scope="row">Noise at 0 dB</th><td>10.9%</td><td>21.5%</td></tr>
+            <tr><th scope="row">Noise at −5 dB</th><td>37.2%</td><td>49.4%</td></tr>
+          </tbody>
+        </table>
+        <ul class="source-list">
+          <li><a href="https://huggingface.co/datasets/AudioLLMs/spoken_squad_test">Spoken-SQuAD test split <span aria-hidden="true">↗</span></a> — the passage audio, questions and answers.</li>
+          <li><a href="https://rajpurkar.github.io/SQuAD-explorer/dataset/dev-v1.1.json">SQuAD v1.1 dev set <span aria-hidden="true">↗</span></a> — the reference transcripts.</li>
+          <li><a href="https://github.com/Khangxlei/cart-audio-rag#data">How the collection is built <span aria-hidden="true">↗</span></a> — both sources are downloaded by the repository’s first script.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="project-section" id="scope" aria-labelledby="scope-title">
+      <div>
+        <p class="eyebrow">Scope</p>
+        <h2 id="scope-title">What changed from the proposal, and what this doesn’t show.</h2>
+      </div>
+      <dl class="method-list">
+        <div><dt>One dataset</dt><dd>The proposal also named SLUE-SQA-5. It was not evaluated, so every result here comes from Spoken-SQuAD.</dd></div>
+        <div><dt>SpeechRAG baseline</dt><dd>SpeechRAG’s speech encoder is not publicly available, so it was not reproduced. A dense text retriever over the transcript stands in as the learned baseline; it scored below transcript-only search at every noise level.</dd></div>
+        <div><dt>Synthesized speech, synthetic noise</dt><dd>Spoken-SQuAD audio is synthesized, and the noisy conditions add synthetic speech-shaped noise (labelled “babble” in the full results). One recognizer and one language were tested.</dd></div>
+        <div><dt>Speed</dt><dd>CART took 42 to 82 ms per query, against under 1 ms for transcript-only search. Nearly all of that is the sound matching.</dd></div>
+      </dl>
+    </section>
   </main>
 
   <footer class="site-footer">
     <div class="wrap footer-inner">
-      <p><strong>Khang Le</strong> · Worcester Polytechnic Institute · DS547 Information Retrieval</p>
+      <p><strong>Khang Le, Yibo Zhao, Luke Frauton, Gleb Vlasov</strong> · Worcester Polytechnic Institute · DS547 Information Retrieval</p>
       <a href="https://github.com/Khangxlei/cart-audio-rag">Repository <span aria-hidden="true">↗</span></a>
     </div>
   </footer>
