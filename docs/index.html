@@ -88,7 +88,7 @@
         <div><dt>The confidence threshold buys speed, not accuracy</dt><dd>Expanding every word instead of only the uncertain ones scores slightly higher (0.8027 against 0.7960 on clean audio) and takes about three times as long per query (107 ms against 37 ms).</dd></div>
         <div><dt>Targeting pays off as the audio gets worse</dt><dd>Against a baseline that indexes every alternative spelling, CART is within 0.001 MRR at 4.2% and 5.7% word error rate and ahead from 10.9% upward (0.6046 against 0.5879 at 37.2%).</dd></div>
         <div><dt>Better retrieval has not yet shown up in answers</dt><dd>A small language model answered 400 questions at each of three noise levels from the top three passages. Answer quality with CART and with transcript-only search was not significantly different.</dd></div>
-        <div><dt>Alternatives belong in the index, not the prompt</dt><dd>Showing the answering model the alternative spellings inside the passage text did not improve its answers at any of those noise levels.</dd></div>
+        <div><dt>Alternatives belong in the index, not the prompt</dt><dd>Showing the answering model the alternative spellings inside the passage text had minimal impact and did not significantly improve its answers at any of those noise levels.</dd></div>
       </dl>
     </section>
 
