@@ -128,7 +128,7 @@ Reader: `Qwen/Qwen2.5-1.5B-Instruct`, top-3 retrieved segments as context. `*` =
 | Dense retrieval / 1-best (baseline 3) | 0.4725 | 0.5694v | [0.525, 0.613] | 0.6275 |
 | SenSE (baseline 4) | 0.5150 | 0.6315 | [0.588, 0.674] | 0.6800 |
 | CART (ours) | 0.5325 | 0.6330 | [0.589, 0.674] | 0.6825 |
-| cart+altctx | 0.5225 | 0.6191 | [0.576, 0.661] | 0.6850 |
+| cart+altctx | 0.5225 | 0.6191 | [0.576, 0.661] | 0.6750 |
 
 ### babble 0 dB  (n=400)
 
