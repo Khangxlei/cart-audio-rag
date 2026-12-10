@@ -1,0 +1,40 @@
+{
+  "elapsed_h": 0.1265066785282559,
+  "remaining_h": 8.51791580537955,
+  "timing": {
+    "clean": {
+      "wall_s": 35.31,
+      "audio_s": 2007.1,
+      "realtime": 56.84283899843969,
+      "block": 0,
+      "n_docs": 32,
+      "spot_check": {
+        "block": 0,
+        "doc_id": "d_6fdd8eecbe54",
+        "window": 0,
+        "cosine": 1.0
+      }
+    },
+    "snr-5": {
+      "wall_s": 44.607,
+      "audio_s": 2007.1,
+      "realtime": 44.99479791750526,
+      "block": 0,
+      "n_docs": 32,
+      "spot_check": {
+        "block": 0,
+        "doc_id": "d_6fdd8eecbe54",
+        "window": 0,
+        "cosine": 1.0
+      }
+    }
+  },
+  "estimate_remaining_encoding_h": 2.7068187576106917,
+  "plan_remaining_h": 4.383523447013364,
+  "fits": true,
+  "gpu": "NVIDIA L4",
+  "batch": 8,
+  "torch": "2.14.1+cu130",
+  "numpy": "2.4.6",
+  "transformers": "4.57.6"
+}

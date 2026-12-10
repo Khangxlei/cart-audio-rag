@@ -1,0 +1,16 @@
+{
+  "condition": "snr-5",
+  "n_docs": 1896,
+  "n_queries": 4021,
+  "windows": 8696,
+  "hits@1": 1588,
+  "hits@5": 2630,
+  "hits@10": 3009,
+  "recall@1": 0.3949,
+  "recall@5": 0.6541,
+  "recall@10": 0.7483,
+  "mrr": 0.5037,
+  "ndcg@10": 0.5622,
+  "mrr_ci_lo": 0.4911,
+  "mrr_ci_hi": 0.5168
+}
