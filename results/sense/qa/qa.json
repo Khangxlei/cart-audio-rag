@@ -1,0 +1,48 @@
+{
+  "reader": "Qwen/Qwen2.5-1.5B-Instruct",
+  "top_k": 3,
+  "conditions": {
+    "clean": {
+      "n_queries": 400,
+      "systems": {
+        "sense_max": {
+          "em": 0.5425,
+          "f1": 0.6362,
+          "f1_ci": [
+            0.5906,
+            0.6775
+          ],
+          "llm_judge": 0.68
+        }
+      }
+    },
+    "snr0": {
+      "n_queries": 400,
+      "systems": {
+        "sense_max": {
+          "em": 0.4625,
+          "f1": 0.5545,
+          "f1_ci": [
+            0.5099,
+            0.5986
+          ],
+          "llm_judge": 0.5925
+        }
+      }
+    },
+    "snr-5": {
+      "n_queries": 400,
+      "systems": {
+        "sense_max": {
+          "em": 0.2225,
+          "f1": 0.2957,
+          "f1_ci": [
+            0.254,
+            0.3377
+          ],
+          "llm_judge": 0.325
+        }
+      }
+    }
+  }
+}

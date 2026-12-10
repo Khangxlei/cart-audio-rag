@@ -1,0 +1,77 @@
+{
+  "settings": {
+    "version": 1,
+    "project_commit": "2b5e99b2e4cd8ab20328e678261f216082bf3ef3",
+    "project_modules": {
+      "__init__.py": "79a673921976e9436b7329f8f5eb9caa39dca55b21dc7b9d086dea22fbc02d1a",
+      "config.py": "9044a583d1e80d36d0fa6d91357bf52fecd18c5cf06c8ff468c66139f42fb3a7",
+      "data.py": "ab4101c639142dd42da1fadf838ed690976a6bf9af66ab1640d2edefebba2d4d",
+      "asr.py": "5a1d8ea85931f69bc3d945aa7219e036b4379da7e87a8a211d3bdf64611ff0af",
+      "audio.py": "4b16b0bdbab56029462139d53ab4c2cc85db96cefb0e451d2efc7a89f6be31a1",
+      "qa.py": "c7962ece14a789685e3c2a183ddd3008e779132bc85ad7556f085397da80cac0",
+      "metrics.py": "a2ba0aafd57be788a8f3216ea38511bd5c6ae970c607a7092274e9d51cc7fd23"
+    },
+    "dataset": "AudioLLMs/spoken_squad_test",
+    "dataset_revision": "b55aab98726d0eab95eeef1ee9992a0532b3226e",
+    "squad_sha256": "95aa6a52d5d6a735563366753ca50492a658031da74f301ac5238b03966972c9",
+    "test_count": 4021,
+    "selection": "sorted numpy default_rng(7).choice(4021,400,replace=False)",
+    "sample_ids_sha256": "ca5bcfbcc386a31f5e15ae2675f4c7c16c2a2ab56620d20663a5ee608f9c0369",
+    "questions_sha256": "ed7ef6aebf4a2cf0e55705b23df5052c1c50d24afc509e4d10e69a8850ebdc80",
+    "top3_sha256": {
+      "clean": "1019dfc0a66e2fb6995eee9db97d25c5b3f1b85c7549cc5b44cd1298ab990243",
+      "snr0": "54cf6977162aa78bd7775feec56542a85b1c9997c09a9d1b343ad4b681818ceb",
+      "snr-5": "cdacb9a535ceaff21dacaceffcbf8656d78454a02679bca7f66c1942ce335a07"
+    },
+    "retrieval": "Precomputed SenSE Max window similarity",
+    "context": "plain top 3, same condition",
+    "asr_source": "regenerated",
+    "reader": "Qwen/Qwen2.5-1.5B-Instruct",
+    "reader_revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+    "judge": "Same reader, project prompts and parser",
+    "input_limit": 3072,
+    "max_new_tokens": 24,
+    "greedy": true,
+    "batch": 8,
+    "judge_batch": 16,
+    "ci": "95% percentile, 2000 query resamples, seed 0",
+    "gpu": "Tesla T4",
+    "precision": "bf16",
+    "python": "3.13.18",
+    "numpy": "2.4.6",
+    "torch": "2.14.1+cu130",
+    "transformers": "4.57.6",
+    "asr_reconstruction": {
+      "model": "Systran/faster-whisper-small.en",
+      "revision": "d1d751a5f8271d482d14ca55d9e2deeebbae577f",
+      "noise_seed": 1,
+      "beam": 8,
+      "compute_type": "int8_float16",
+      "faster_whisper": "1.2.1",
+      "ctranslate2": "4.6.3"
+    }
+  },
+  "transcripts": {
+    "clean": {
+      "sha256": "c011b7d00f572e56503c74db1839611788d85e573d59da3bb46d04d6bf4aabb3",
+      "n": 816,
+      "empty": 0
+    },
+    "snr0": {
+      "sha256": "ee787c7107b61a29bf111e7d8646dc2cf512740c6aae8a91805343765f546da3",
+      "n": 814,
+      "empty": 0
+    },
+    "snr-5": {
+      "sha256": "21fee5444be8b9b22c4c14076e5c231616a619865cc80932f48acf5f39ac3cba",
+      "n": 771,
+      "empty": 0
+    }
+  },
+  "notes": [
+    "Independent evaluation using the project sample rule and the saved Max rankings.",
+    "Supplied transcript identity depends on the input provider. Rebuilt ASR may differ from historical logs.",
+    "The judge is the same model as the reader. F1 on hits and misses is descriptive.",
+    "Archived scores are aggregates and do not establish a paired significance test."
+  ]
+}
