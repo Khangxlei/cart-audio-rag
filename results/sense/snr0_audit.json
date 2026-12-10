@@ -1,0 +1,398 @@
+{
+  "audio": [
+    {
+      "block": 0,
+      "doc_id": "d_6fdd8eecbe54",
+      "window": 0,
+      "cosine": 0.9999999403953552
+    },
+    {
+      "block": 1,
+      "doc_id": "d_71e286b0c841",
+      "window": 1,
+      "cosine": 1.0
+    },
+    {
+      "block": 2,
+      "doc_id": "d_97393bdc670f",
+      "window": 5,
+      "cosine": 1.0
+    },
+    {
+      "block": 3,
+      "doc_id": "d_634bf6eaee40",
+      "window": 0,
+      "cosine": 0.9999998807907104
+    },
+    {
+      "block": 4,
+      "doc_id": "d_f6645bedac37",
+      "window": 2,
+      "cosine": 1.0
+    },
+    {
+      "block": 5,
+      "doc_id": "d_5a30ac25c39a",
+      "window": 12,
+      "cosine": 1.0000001192092896
+    },
+    {
+      "block": 6,
+      "doc_id": "d_23cf7077c271",
+      "window": 0,
+      "cosine": 0.9999999403953552
+    },
+    {
+      "block": 7,
+      "doc_id": "d_ab8f26062883",
+      "window": 2,
+      "cosine": 0.9999999403953552
+    },
+    {
+      "block": 8,
+      "doc_id": "d_af98cd057ef4",
+      "window": 2,
+      "cosine": 1.0
+    },
+    {
+      "block": 9,
+      "doc_id": "d_71683bdeffb4",
+      "window": 0,
+      "cosine": 1.0
+    },
+    {
+      "block": 10,
+      "doc_id": "d_bcf0c04327bc",
+      "window": 2,
+      "cosine": 1.0
+    },
+    {
+      "block": 11,
+      "doc_id": "d_b5c69afd0236",
+      "window": 3,
+      "cosine": 1.0000001192092896
+    },
+    {
+      "block": 12,
+      "doc_id": "d_5433517b8625",
+      "window": 0,
+      "cosine": 1.0
+    },
+    {
+      "block": 13,
+      "doc_id": "d_e18ef47534e1",
+      "window": 2,
+      "cosine": 1.0
+    },
+    {
+      "block": 14,
+      "doc_id": "d_c2314e66a284",
+      "window": 4,
+      "cosine": 1.0
+    },
+    {
+      "block": 15,
+      "doc_id": "d_741adb3dd6d3",
+      "window": 0,
+      "cosine": 0.9999999403953552
+    },
+    {
+      "block": 16,
+      "doc_id": "d_c0031906091c",
+      "window": 1,
+      "cosine": 1.0
+    },
+    {
+      "block": 17,
+      "doc_id": "d_16a5a6981c00",
+      "window": 3,
+      "cosine": 0.9999999403953552
+    },
+    {
+      "block": 18,
+      "doc_id": "d_f8c23e471696",
+      "window": 0,
+      "cosine": 1.0
+    },
+    {
+      "block": 19,
+      "doc_id": "d_e48a2cb73feb",
+      "window": 3,
+      "cosine": 1.0
+    },
+    {
+      "block": 20,
+      "doc_id": "d_34744933719c",
+      "window": 3,
+      "cosine": 1.0
+    },
+    {
+      "block": 21,
+      "doc_id": "d_99297fd3ef0c",
+      "window": 0,
+      "cosine": 1.0
+    },
+    {
+      "block": 22,
+      "doc_id": "d_39dbf78cfd99",
+      "window": 1,
+      "cosine": 1.0
+    },
+    {
+      "block": 23,
+      "doc_id": "d_c416e0dfe823",
+      "window": 1,
+      "cosine": 1.0
+    },
+    {
+      "block": 24,
+      "doc_id": "d_076e964802f6",
+      "window": 0,
+      "cosine": 1.0000001192092896
+    },
+    {
+      "block": 25,
+      "doc_id": "d_b718452ed70f",
+      "window": 3,
+      "cosine": 0.9999999403953552
+    },
+    {
+      "block": 26,
+      "doc_id": "d_9b7399c57268",
+      "window": 4,
+      "cosine": 0.9999999403953552
+    },
+    {
+      "block": 27,
+      "doc_id": "d_3c9f433748a1",
+      "window": 0,
+      "cosine": 1.0
+    },
+    {
+      "block": 28,
+      "doc_id": "d_2e3679703662",
+      "window": 1,
+      "cosine": 1.0000001192092896
+    },
+    {
+      "block": 29,
+      "doc_id": "d_b123627443f9",
+      "window": 5,
+      "cosine": 1.0
+    },
+    {
+      "block": 30,
+      "doc_id": "d_c246cd80f83b",
+      "window": 0,
+      "cosine": 0.9999998807907104
+    },
+    {
+      "block": 31,
+      "doc_id": "d_9f082b39b8a2",
+      "window": 3,
+      "cosine": 1.0
+    },
+    {
+      "block": 32,
+      "doc_id": "d_37e1fe7568f9",
+      "window": 6,
+      "cosine": 1.0
+    },
+    {
+      "block": 33,
+      "doc_id": "d_98aad42409d2",
+      "window": 0,
+      "cosine": 1.0
+    },
+    {
+      "block": 34,
+      "doc_id": "d_c11b1f61043e",
+      "window": 3,
+      "cosine": 1.0000001192092896
+    },
+    {
+      "block": 35,
+      "doc_id": "d_c75d79ad9bb0",
+      "window": 3,
+      "cosine": 1.0
+    },
+    {
+      "block": 36,
+      "doc_id": "d_a9811a4b0f95",
+      "window": 0,
+      "cosine": 1.0000001192092896
+    },
+    {
+      "block": 37,
+      "doc_id": "d_50e8b61c3fff",
+      "window": 1,
+      "cosine": 1.0
+    },
+    {
+      "block": 38,
+      "doc_id": "d_0b5121a4b226",
+      "window": 2,
+      "cosine": 0.9999999403953552
+    },
+    {
+      "block": 39,
+      "doc_id": "d_0268dad0b91e",
+      "window": 0,
+      "cosine": 1.0
+    },
+    {
+      "block": 40,
+      "doc_id": "d_58b9586aed06",
+      "window": 3,
+      "cosine": 0.9999999403953552
+    },
+    {
+      "block": 41,
+      "doc_id": "d_9d7f09dd820c",
+      "window": 2,
+      "cosine": 1.0
+    },
+    {
+      "block": 42,
+      "doc_id": "d_0bbab39c4f32",
+      "window": 0,
+      "cosine": 0.9999999403953552
+    },
+    {
+      "block": 43,
+      "doc_id": "d_aab7b6d5bd63",
+      "window": 2,
+      "cosine": 0.9999999403953552
+    },
+    {
+      "block": 44,
+      "doc_id": "d_c5ee4f131ebd",
+      "window": 3,
+      "cosine": 1.0
+    },
+    {
+      "block": 45,
+      "doc_id": "d_f79ce1641832",
+      "window": 0,
+      "cosine": 1.0
+    },
+    {
+      "block": 46,
+      "doc_id": "d_4e5a84fea24d",
+      "window": 3,
+      "cosine": 0.9999998807907104
+    },
+    {
+      "block": 47,
+      "doc_id": "d_bd50b3cd7bba",
+      "window": 3,
+      "cosine": 1.0
+    },
+    {
+      "block": 48,
+      "doc_id": "d_a80e9108025e",
+      "window": 0,
+      "cosine": 1.0
+    },
+    {
+      "block": 49,
+      "doc_id": "d_1fd046091122",
+      "window": 4,
+      "cosine": 0.9999998807907104
+    },
+    {
+      "block": 50,
+      "doc_id": "d_a898d46e199a",
+      "window": 6,
+      "cosine": 1.0
+    },
+    {
+      "block": 51,
+      "doc_id": "d_735f9ea76d61",
+      "window": 0,
+      "cosine": 0.9999999403953552
+    },
+    {
+      "block": 52,
+      "doc_id": "d_a3dc087187fc",
+      "window": 1,
+      "cosine": 1.0
+    },
+    {
+      "block": 53,
+      "doc_id": "d_104729c374ef",
+      "window": 7,
+      "cosine": 0.9999998807907104
+    },
+    {
+      "block": 54,
+      "doc_id": "d_37c9e2922a73",
+      "window": 0,
+      "cosine": 0.9999999403953552
+    },
+    {
+      "block": 55,
+      "doc_id": "d_ce03400d7018",
+      "window": 2,
+      "cosine": 1.0
+    },
+    {
+      "block": 56,
+      "doc_id": "d_e56bc31db290",
+      "window": 6,
+      "cosine": 1.0000001192092896
+    },
+    {
+      "block": 57,
+      "doc_id": "d_04b0cdff92d4",
+      "window": 0,
+      "cosine": 1.0
+    },
+    {
+      "block": 58,
+      "doc_id": "d_33dc39e3820a",
+      "window": 2,
+      "cosine": 1.0
+    },
+    {
+      "block": 59,
+      "doc_id": "d_9f4847965c93",
+      "window": 3,
+      "cosine": 1.0
+    }
+  ],
+  "rankings": [
+    {
+      "qid": "q_92fcc12507f1",
+      "max_abs_error": 1.7881393432617188e-07
+    },
+    {
+      "qid": "q_b732952f1bef",
+      "max_abs_error": 1.1920928955078125e-07
+    },
+    {
+      "qid": "q_9540cbd04bbf",
+      "max_abs_error": 1.7881393432617188e-07
+    },
+    {
+      "qid": "q_bf18be92e042",
+      "max_abs_error": 2.384185791015625e-07
+    },
+    {
+      "qid": "q_3ceffcc6d9a4",
+      "max_abs_error": 1.7881393432617188e-07
+    },
+    {
+      "qid": "q_ddb91770fff4",
+      "max_abs_error": 1.7881393432617188e-07
+    },
+    {
+      "qid": "q_908e400e1c48",
+      "max_abs_error": 1.7881393432617188e-07
+    },
+    {
+      "qid": "q_507bdc9809dd",
+      "max_abs_error": 1.1920928955078125e-07
+    }
+  ]
+}

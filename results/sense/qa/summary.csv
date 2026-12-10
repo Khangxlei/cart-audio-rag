@@ -1,0 +1,4 @@
+condition,n,asr_source,hits_at_3,recall_at_3,em,token_f1,f1_low_95,f1_high_95,llm_judge,f1_on_hit,f1_on_miss,empty_answers,unexpected_verdicts
+clean,400,regenerated,356,0.89,0.5425,0.6362,0.5906,0.6775,0.68,0.6996,0.1232,0,0
+snr0,400,regenerated,334,0.835,0.4625,0.5545,0.5099,0.5986,0.5925,0.6315,0.1648,0,0
+snr-5,400,regenerated,232,0.58,0.2225,0.2957,0.254,0.3377,0.325,0.4298,0.1107,0,0
